@@ -12,8 +12,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
+        var rawConnectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+        var connectionString = PostgreSqlConnectionHelper.Normalize(rawConnectionString);
 
         services.AddDbContext<WolfXDbContext>(options =>
             options.UseNpgsql(connectionString, npgsql =>
