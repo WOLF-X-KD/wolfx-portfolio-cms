@@ -2,7 +2,8 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import type { AuthResponse } from '../types/portfolio'
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:5099/api/v1'
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? '/api/v1' : 'http://localhost:5099/api/v1')
 
 // Access token kept strictly in memory (never localStorage/sessionStorage)
 let inMemoryAccessToken: string | null = null
