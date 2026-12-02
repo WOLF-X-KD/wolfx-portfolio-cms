@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #050505;
+  --color-slate-surface: #111827;
+  --color-slate-border: #1F2937;
+  --color-indigo-electric: #6366F1;
+  --color-indigo-soft: #818CF8;
+  --color-indigo-deep: #312E81;
+}
+
+:root {
+  color-scheme: dark;
+  --scrollbar-track: #050505;
+  --scrollbar-thumb: #312E81;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+}
+
+body {
+  background-color: #050505;
+  color: #E5E7EB;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Native <dialog> modal scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+}
+
+dialog::backdrop {
+  background-color: rgba(5, 5, 5, 0.78);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid #818CF8;
+  outline-offset: 2px;
+}
+
+/* Post-interaction form validation (:user-invalid + fallback) */
+.wolf-input {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.wolf-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #EF4444;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+}
+
+.wolf-input:is(:user-valid, .user-valid-fallback) {
+  border-color: rgba(99, 102, 241, 0.6);
+}
+
+/* Cyber grid background */
+.wolf-cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Subtle cursor blink only when reduced motion is not requested */
+.wolf-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background-color: #818CF8;
+  vertical-align: text-bottom;
+  margin-inline-start: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wolf-cursor {
+    animation: wolf-blink 1s steps(2, start) infinite;
+  }
+}
+
+@keyframes wolf-blink {
+  to {
+    opacity: 0;
+  }
+}

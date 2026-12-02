@@ -1,0 +1,28 @@
+# Secrets & Local Environment Overrides
+**/appsettings.Development.json
+**/appsettings.*.local.json
+.env
+.env.local
+.env.*.local
+
+# .NET Build Artifacts
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.cache
+.vs/
+
+# Node / Vite Frontend
+node_modules/
+client/dist/
+client/dist-ssr/
+*.local
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
