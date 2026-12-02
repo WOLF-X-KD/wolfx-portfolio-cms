@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WolfX.Api/WolfX.Api.csproj" />
+    <Project Path="src/WolfX.Application/WolfX.Application.csproj" />
+    <Project Path="src/WolfX.Domain/WolfX.Domain.csproj" />
+    <Project Path="src/WolfX.Infrastructure/WolfX.Infrastructure.csproj" />
+  </Folder>
+</Solution>
