@@ -148,11 +148,23 @@ using (var scope = app.Services.CreateScope())
 
 app.Run();
 
-static async Task EnsurePostgreSqlDatabaseExistsAsync(string connectionString)
+static async Task EnsurePostgreSqlDatabaseExistsAsync(string rawConnectionString)
 {
+    var connectionString = PostgreSqlConnectionHelper.Normalize(rawConnectionString);
     var builder = new NpgsqlConnectionStringBuilder(connectionString);
     var targetDb = builder.Database;
     if (string.IsNullOrWhiteSpace(targetDb)) return;
+
+    try
+    {
+        await using var testConn = new NpgsqlConnection(connectionString);
+        await testConn.OpenAsync();
+        return;
+    }
+    catch (PostgresException ex) when (ex.SqlState == "3D000")
+    {
+        // Target database does not exist yet (e.g. local PostgreSQL); create it via maintenance DB.
+    }
 
     builder.Database = "postgres";
     await using var conn = new NpgsqlConnection(builder.ConnectionString);
