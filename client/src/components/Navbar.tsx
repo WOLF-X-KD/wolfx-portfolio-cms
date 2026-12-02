@@ -1,54 +1,135 @@
+import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, Sparkles, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { WOLF_EASE } from './motionConfig'
+import { ScrollProgressBar } from './ScrollProgressBar'
 import { WolfLogo } from './WolfLogo'
 
 const NAV_LINKS = [
-  { label: 'About', href: '#about' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Learning', href: '#learning' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'About', href: '#about', id: 'about' },
+  { label: 'Experience', href: '#experience', id: 'experience' },
+  { label: 'Projects', href: '#projects', id: 'projects' },
+  { label: 'Skills', href: '#skills', id: 'skills' },
+  { label: 'Learning', href: '#learning', id: 'learning' },
+  { label: 'Contact', href: '#contact', id: 'contact' },
 ]
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [activeSection, setActiveSection] = useState<string>('')
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 24)
+      if (y < 140) {
+        setActiveSection('')
+      }
+    }
+
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const sectionIds = NAV_LINKS.map((l) => l.id)
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null)
+
+    if (elements.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id)
+          }
+        }
+      },
+      { rootMargin: '-38% 0px -52% 0px', threshold: 0 }
+    )
+
+    for (const el of elements) {
+      observer.observe(el)
+    }
+
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen])
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#1F2937]/80 bg-[#050505]/80 backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-40 transition-[background-color,border-color,box-shadow] duration-300 ${
+        scrolled
+          ? 'border-b border-[#1F2937] bg-[#050505]/92 shadow-[0_12px_36px_-16px_rgba(0,0,0,0.9),0_1px_0_rgba(99,102,241,0.12)] backdrop-blur-xl'
+          : 'border-b border-[#1F2937]/60 bg-[#050505]/75 backdrop-blur-md'
+      }`}
+    >
+      <ScrollProgressBar />
+
       <nav
         aria-label="Primary Navigation"
         className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
       >
         <a
           href="#top"
-          className="group flex items-center gap-2.5 text-white focus-visible:rounded-lg"
+          className="group flex items-center gap-2.5 rounded-lg text-white transition-opacity hover:opacity-95"
         >
-          <WolfLogo className="h-8 w-8 transition-transform duration-200 group-hover:scale-105" />
+          <WolfLogo className="h-8 w-8 transition-transform duration-300 group-hover:scale-105" />
           <span className="font-mono text-lg font-bold tracking-wider text-white">
             WOLF <span className="text-[#6366F1]">X</span>
           </span>
         </a>
 
-        {/* Desktop Links */}
+        {/* Desktop Links with Active Scrollspy Indicator */}
         <div className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="rounded-lg px-3.5 py-2 text-sm font-medium text-[#9CA3AF] transition-colors hover:bg-white/5 hover:text-white"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.id
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? 'true' : undefined}
+                className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
+                  isActive
+                    ? 'text-white'
+                    : 'text-[#9CA3AF] hover:bg-white/[0.04] hover:text-white'
+                }`}
+              >
+                {link.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="wolf-nav-indicator"
+                    transition={{ duration: 0.25, ease: WOLF_EASE }}
+                    className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-[#6366F1] to-[#818CF8]"
+                    aria-hidden="true"
+                  />
+                )}
+              </a>
+            )
+          })}
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
           <a
             href="#contact"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2 text-sm font-semibold text-white shadow-[0_0_20px_rgba(99,102,241,0.35)] transition-all hover:bg-[#818CF8] hover:shadow-[0_0_25px_rgba(129,140,248,0.5)]"
+            className="group inline-flex items-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2 text-sm font-semibold text-white shadow-[0_0_20px_rgba(99,102,241,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#818CF8] hover:shadow-[0_0_28px_rgba(129,140,248,0.5)]"
           >
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <Sparkles
+              className="h-4 w-4 transition-transform duration-300 group-hover:rotate-12"
+              aria-hidden="true"
+            />
             Hire Me
           </a>
         </div>
@@ -60,7 +141,7 @@ export function Navbar() {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-menu"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#1F2937] bg-[#111827]/80 text-[#E5E7EB] hover:border-[#6366F1]/60 hover:text-white md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#1F2937] bg-[#111827]/80 text-[#E5E7EB] transition-colors hover:border-[#6366F1]/60 hover:text-white md:hidden"
         >
           {mobileOpen ? (
             <X className="h-5 w-5" aria-hidden="true" />
@@ -70,34 +151,54 @@ export function Navbar() {
         </button>
       </nav>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileOpen && (
-        <div
-          id="mobile-nav-menu"
-          className="border-t border-[#1F2937] bg-[#050505]/95 px-4 py-4 backdrop-blur-md md:hidden"
-        >
-          <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
+      {/* Animated Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="mobile-nav-menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.24, ease: WOLF_EASE }}
+            className="overflow-hidden border-t border-[#1F2937] bg-[#050505]/95 backdrop-blur-xl md:hidden"
+          >
+            <div className="flex flex-col gap-1 px-4 py-4">
+              {NAV_LINKS.map((link, idx) => {
+                const isActive = activeSection === link.id
+                return (
+                  <motion.a
+                    key={link.href}
+                    href={link.href}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.2, delay: idx * 0.03 }}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[#312E81]/40 text-white border border-[#6366F1]/40'
+                        : 'text-[#E5E7EB] hover:bg-[#111827] hover:text-white'
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                    {isActive && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#818CF8]" aria-hidden="true" />
+                    )}
+                  </motion.a>
+                )
+              })}
               <a
-                key={link.href}
-                href={link.href}
+                href="#contact"
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#E5E7EB] hover:bg-[#111827] hover:text-white"
+                className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#818CF8]"
               >
-                {link.label}
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                Hire Me
               </a>
-            ))}
-            <a
-              href="#contact"
-              onClick={() => setMobileOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#818CF8]"
-            >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Hire Me
-            </a>
-          </div>
-        </div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   )
 }

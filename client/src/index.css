@@ -48,17 +48,114 @@ body {
   overflow-x: hidden;
 }
 
-/* Native <dialog> modal scroll containment & backdrop */
+/* Native Scroll-Driven Progress Bar (with JS fallback for unsupported browsers) */
+.wolf-scroll-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2px;
+  z-index: 50;
+  pointer-events-none: none;
+  pointer-events: none;
+  background: linear-gradient(90deg, #312E81 0%, #6366F1 55%, #818CF8 100%);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes wolf-grow-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .wolf-scroll-progress {
+      animation: wolf-grow-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wolf-scroll-progress {
+    display: none;
+  }
+}
+
+/* Native <dialog> modal scroll containment & top-layer entry/exit animation */
+dialog.wolf-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.wolf-dialog {
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+dialog.wolf-dialog:is([open]):where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.wolf-dialog:is([open]):where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.wolf-dialog:is([open]):where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.wolf-dialog:is([open]):where(:not([data-closing])) {
+      transform: translateY(10px) scale(0.97);
+    }
+  }
+}
+
 dialog:modal {
   overscroll-behavior: contain;
   margin: auto;
 }
 
 dialog::backdrop {
-  background-color: rgba(5, 5, 5, 0.78);
-  backdrop-filter: blur(8px);
+  background-color: rgba(5, 5, 5, 0);
+  backdrop-filter: blur(0px);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog:is([open]):where(:not([data-closing]))::backdrop {
+  background-color: rgba(5, 5, 5, 0.8);
+  backdrop-filter: blur(10px);
+}
+
+@starting-style {
+  dialog:is([open]):where(:not([data-closing]))::backdrop {
+    background-color: rgba(5, 5, 5, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.wolf-dialog,
+  dialog::backdrop {
+    transition-duration: 0.1s;
+  }
 }
 
 /* Accessible focus ring */
@@ -67,11 +164,54 @@ dialog::backdrop {
   outline-offset: 2px;
 }
 
+/* Premium surface depth utilities (strictly WOLF X palette) */
+.wolf-surface {
+  background: linear-gradient(
+    180deg,
+    rgba(17, 24, 39, 0.84) 0%,
+    rgba(17, 24, 39, 0.62) 100%
+  );
+  border: 1px solid #1F2937;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 20px 45px -24px rgba(0, 0, 0, 0.85);
+}
+
+.wolf-surface-interactive {
+  transition:
+    border-color 240ms ease,
+    box-shadow 260ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wolf-surface-interactive:hover {
+  border-color: rgba(99, 102, 241, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(129, 140, 248, 0.16),
+    0 22px 46px -18px rgba(99, 102, 241, 0.24);
+}
+
+.wolf-section-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(31, 41, 55, 0.85) 20%,
+    rgba(99, 102, 241, 0.38) 50%,
+    rgba(31, 41, 55, 0.85) 80%,
+    transparent 100%
+  );
+}
+
 /* Post-interaction form validation (:user-invalid + fallback) */
 .wolf-input {
   font: inherit;
   font-size: max(1rem, 1em);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.wolf-input:focus {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
 }
 
 .wolf-input:is(:user-invalid, .user-invalid-fallback) {
@@ -91,7 +231,21 @@ dialog::backdrop {
   background-size: 48px 48px;
 }
 
-/* Subtle cursor blink only when reduced motion is not requested */
+/* Subtle ambient background drift when reduced motion is not requested */
+@media (prefers-reduced-motion: no-preference) {
+  .wolf-ambient-float {
+    animation: wolf-float 9s ease-in-out infinite alternate;
+  }
+
+  .wolf-ambient-float-delayed {
+    animation: wolf-float 11s ease-in-out 2s infinite alternate-reverse;
+  }
+
+  .wolf-cursor {
+    animation: wolf-blink 1s steps(2, start) infinite;
+  }
+}
+
 .wolf-cursor {
   display: inline-block;
   width: 2px;
@@ -101,14 +255,17 @@ dialog::backdrop {
   margin-inline-start: 4px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .wolf-cursor {
-    animation: wolf-blink 1s steps(2, start) infinite;
-  }
-}
-
 @keyframes wolf-blink {
   to {
     opacity: 0;
+  }
+}
+
+@keyframes wolf-float {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -10px, 0);
   }
 }
