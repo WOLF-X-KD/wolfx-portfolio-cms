@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: https://wolfx-portfolio-cms.vercel.app/sitemap.xml
