@@ -8,6 +8,7 @@ public class WolfXDbContext(DbContextOptions<WolfXDbContext> options) : DbContex
     public DbSet<Profile> Profiles => Set<Profile>();
     public DbSet<Experience> Experiences => Set<Experience>();
     public DbSet<Project> Projects => Set<Project>();
+    public DbSet<ProjectImage> ProjectImages => Set<ProjectImage>();
     public DbSet<Skill> Skills => Set<Skill>();
     public DbSet<LearningItem> LearningItems => Set<LearningItem>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();

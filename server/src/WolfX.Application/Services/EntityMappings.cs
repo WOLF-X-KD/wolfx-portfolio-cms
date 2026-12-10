@@ -35,7 +35,14 @@ internal static class EntityMappings
             exp.RelatedProjects,
             exp.DisplayOrder);
 
-    public static ProjectDto ToDto(this Project project) =>
+    public static ProjectImageDto ToDto(this ProjectImageMetadata image) =>
+        new(
+            image.Id,
+            $"/api/v1/projects/{image.ProjectId}/images/{image.Id}",
+            image.FileName,
+            image.DisplayOrder);
+
+    public static ProjectDto ToDto(this Project project, List<ProjectImageDto>? images = null) =>
         new(
             project.Id,
             project.Title,
@@ -46,7 +53,8 @@ internal static class EntityMappings
             project.GitHubUrl,
             project.LiveUrl,
             project.DisplayOrder,
-            project.CreatedAt);
+            project.CreatedAt,
+            images ?? []);
 
     public static SkillDto ToDto(this Skill skill) =>
         new(skill.Id, skill.Name, skill.Category, skill.DisplayOrder);
