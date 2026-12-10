@@ -12,4 +12,5 @@ public class Project
     public string? LiveUrl { get; set; }
     public int DisplayOrder { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public List<ProjectImage> Images { get; set; } = [];
 }

@@ -60,6 +60,35 @@ public record UpdateExperienceRequest(
     List<string> RelatedProjects,
     int DisplayOrder);
 
+public record ProjectImageDto(
+    Guid Id,
+    string Url,
+    string FileName,
+    int DisplayOrder);
+
+public record ProjectImageMetadata(
+    Guid Id,
+    Guid ProjectId,
+    string FileName,
+    string ContentType,
+    int DisplayOrder,
+    DateTime CreatedAt);
+
+public record UploadProjectImageInput(
+    string FileName,
+    string ContentType,
+    byte[] Data);
+
+public record ProjectImageBinary(
+    Guid Id,
+    Guid ProjectId,
+    string FileName,
+    string ContentType,
+    byte[] Data);
+
+public record ReorderProjectImagesRequest(
+    [Required] List<Guid> ImageIds);
+
 public record ProjectDto(
     Guid Id,
     string Title,
@@ -70,7 +99,8 @@ public record ProjectDto(
     string? GitHubUrl,
     string? LiveUrl,
     int DisplayOrder,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    List<ProjectImageDto> Images);
 
 public record CreateProjectRequest(
     [Required, MaxLength(160)] string Title,

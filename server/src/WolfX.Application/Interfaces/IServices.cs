@@ -24,6 +24,10 @@ public interface IProjectService
     Task<ProjectDto> CreateAsync(CreateProjectRequest request, CancellationToken ct = default);
     Task<ProjectDto> UpdateAsync(Guid id, UpdateProjectRequest request, CancellationToken ct = default);
     Task DeleteAsync(Guid id, CancellationToken ct = default);
+    Task<ProjectImageBinary> GetImageAsync(Guid projectId, Guid imageId, CancellationToken ct = default);
+    Task<List<ProjectImageDto>> UploadImagesAsync(Guid projectId, IReadOnlyList<UploadProjectImageInput> files, CancellationToken ct = default);
+    Task<List<ProjectImageDto>> ReorderImagesAsync(Guid projectId, ReorderProjectImagesRequest request, CancellationToken ct = default);
+    Task DeleteImageAsync(Guid projectId, Guid imageId, CancellationToken ct = default);
 }
 
 public interface IExperienceService

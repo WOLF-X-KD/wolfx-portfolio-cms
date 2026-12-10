@@ -27,4 +27,15 @@ public sealed class ProjectsController(IProjectService projectService) : Control
         var project = await projectService.GetByIdAsync(id, ct);
         return Ok(project);
     }
+
+    [HttpGet("{id:guid}/images/{imageId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetProjectImage(Guid id, Guid imageId, CancellationToken ct)
+    {
+        var image = await projectService.GetImageAsync(id, imageId, ct);
+        Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return File(image.Data, image.ContentType);
+    }
 }

@@ -65,6 +65,26 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
         builder.HasIndex(x => x.Category);
         builder.HasIndex(x => x.Featured);
         builder.HasIndex(x => x.DisplayOrder);
+
+        builder.HasMany(x => x.Images)
+            .WithOne(i => i.Project)
+            .HasForeignKey(i => i.ProjectId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class ProjectImageConfiguration : IEntityTypeConfiguration<ProjectImage>
+{
+    public void Configure(EntityTypeBuilder<ProjectImage> builder)
+    {
+        builder.ToTable("project_images");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.FileName).IsRequired().HasMaxLength(255);
+        builder.Property(x => x.ContentType).IsRequired().HasMaxLength(100);
+        builder.Property(x => x.Data).IsRequired().HasColumnType("bytea");
+        builder.Property(x => x.DisplayOrder).IsRequired();
+        builder.HasIndex(x => new { x.ProjectId, x.DisplayOrder });
     }
 }
 
