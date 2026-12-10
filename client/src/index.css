@@ -164,6 +164,37 @@ dialog:is([open]):where(:not([data-closing]))::backdrop {
   outline-offset: 2px;
 }
 
+/* Native Scroll-Snap Carousel Track */
+.wolf-carousel-track {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+  scrollbar-width: none;
+}
+
+.wolf-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.wolf-carousel-btn {
+  touch-action: manipulation;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    transform 150ms ease-out,
+    opacity 150ms ease-out;
+}
+
+.wolf-carousel-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wolf-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Premium surface depth utilities (strictly WOLF X palette) */
 .wolf-surface {
   background: linear-gradient(

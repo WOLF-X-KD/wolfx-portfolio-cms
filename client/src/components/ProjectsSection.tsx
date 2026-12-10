@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Code2, ExternalLink, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Code2, ExternalLink, Images, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { resolveApiAssetUrl } from '../services/apiClient'
 import type { Project } from '../types/portfolio'
 import { SectionHeader } from './MotionPrimitives'
 import { WOLF_EASE, WOLF_VIEWPORT } from './motionConfig'
@@ -92,8 +93,40 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                 className="wolf-surface wolf-surface-interactive group flex h-full flex-col justify-between rounded-2xl p-6 backdrop-blur-md hover:-translate-y-1 sm:p-7"
               >
                 <div>
-                  {/* Architectural Product Visual with Hover Zoom */}
-                  <ProjectPreviewArtwork category={project.category} title={project.title} />
+                  {/* Cover Screenshot or Architectural Vector Fallback */}
+                  <button
+                    type="button"
+                    onClick={() => setActiveProject(project)}
+                    aria-label={`Inspect ${project.title} screenshots and architecture`}
+                    className="block w-full cursor-pointer rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#818CF8]"
+                  >
+                    {(project.images?.length ?? 0) > 0 ? (
+                      <div className="relative h-44 w-full overflow-hidden rounded-xl border border-[#1F2937] bg-[#050505]">
+                        <img
+                          src={resolveApiAssetUrl(project.images[0].url)}
+                          alt={`${project.title} preview`}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                        <div
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#050505]/90 via-[#050505]/35 to-transparent"
+                          aria-hidden="true"
+                        />
+                        {project.images.length > 1 && (
+                          <div className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-[#374151]/80 bg-[#050505]/85 px-2.5 py-1 font-mono text-[11px] font-medium text-[#E5E7EB] backdrop-blur-sm">
+                            <Images className="h-3 w-3 text-[#818CF8]" aria-hidden="true" />
+                            1 / {project.images.length}
+                          </div>
+                        )}
+                        <div className="pointer-events-none absolute right-3 bottom-2.5 rounded-md border border-[#1F2937] bg-[#050505]/90 px-2 py-0.5 font-mono text-[10px] text-[#E5E7EB]">
+                          {project.title}
+                        </div>
+                      </div>
+                    ) : (
+                      <ProjectPreviewArtwork category={project.category} title={project.title} />
+                    )}
+                  </button>
 
                   <div className="mt-5 flex items-center justify-between gap-3">
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6366F1]/35 bg-[#312E81]/35 px-3 py-1 font-mono text-xs font-medium text-[#818CF8]">
