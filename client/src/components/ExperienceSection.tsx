@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
-import { Building2, Layers, Sparkles } from 'lucide-react'
+import { Building2, CalendarClock, Layers, Sparkles } from 'lucide-react'
 import type { Experience } from '../types/portfolio'
+import { SectionHeader } from './MotionPrimitives'
+import { WOLF_EASE, WOLF_VIEWPORT } from './motionConfig'
 
 interface ExperienceSectionProps {
   experiences: Experience[]
@@ -10,51 +12,62 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
   return (
     <section
       id="experience"
-      className="border-t border-[#1F2937]/60 bg-[#050505] py-20 sm:py-24"
+      tabIndex={-1}
+      className="relative bg-[#050505] py-20 outline-none sm:py-24"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.45 }}
-        >
-          <div className="mb-12">
-            <span className="font-mono text-xs font-semibold tracking-widest text-[#818CF8] uppercase">
-              02 // PROFESSIONAL EXPERIENCE
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
-              Industry Contribution &amp; Engineering
-            </h2>
-          </div>
+      <div className="wolf-section-divider absolute inset-x-0 top-0" aria-hidden="true" />
 
-          <div className="relative space-y-8 before:absolute before:left-4 before:top-2 before:bottom-2 before:w-px before:bg-gradient-to-b before:from-[#6366F1] before:via-[#312E81] before:to-transparent sm:before:left-6">
-            {experiences.map((exp) => (
-              <article
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          eyebrow="02 // PROFESSIONAL EXPERIENCE"
+          title="Industry Contribution & Engineering"
+          subtitle="Delivering reliable enterprise applications, scalable APIs, and production infrastructure."
+        />
+
+        <div className="relative">
+          {/* Animated Vertical Timeline Rail */}
+          <motion.div
+            initial={{ scaleY: 0 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={WOLF_VIEWPORT}
+            transition={{ duration: 0.65, ease: WOLF_EASE }}
+            style={{ transformOrigin: 'top' }}
+            className="absolute top-2 bottom-2 left-4 w-px bg-gradient-to-b from-[#6366F1] via-[#312E81] to-transparent sm:left-6"
+            aria-hidden="true"
+          />
+
+          <div className="space-y-8">
+            {experiences.map((exp, idx) => (
+              <motion.article
                 key={exp.id}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={WOLF_VIEWPORT}
+                transition={{ duration: 0.48, delay: idx * 0.08, ease: WOLF_EASE }}
                 className="relative pl-12 sm:pl-16"
               >
                 {/* Timeline Node */}
                 <div
-                  className="absolute left-1.5 top-6 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#6366F1] bg-[#050505] shadow-[0_0_16px_rgba(99,102,241,0.7)] sm:left-3.5"
+                  className="absolute top-6 left-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#6366F1] bg-[#050505] shadow-[0_0_16px_rgba(99,102,241,0.75)] sm:left-3.5"
                   aria-hidden="true"
                 >
                   <span className="h-2 w-2 rounded-full bg-[#818CF8]" />
                 </div>
 
-                <div className="rounded-2xl border border-[#1F2937] bg-[#111827]/75 p-6 backdrop-blur-md transition-colors hover:border-[#6366F1]/50 sm:p-8">
+                <div className="wolf-surface wolf-surface-interactive rounded-2xl p-6 backdrop-blur-md sm:p-8">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <div className="inline-flex items-center gap-2 text-sm font-medium text-[#818CF8]">
                         <Building2 className="h-4 w-4" aria-hidden="true" />
                         <span>{exp.company}</span>
                       </div>
-                      <h3 className="mt-1.5 text-xl font-bold text-white sm:text-2xl">
+                      <h3 className="mt-1.5 font-display text-xl font-bold text-white sm:text-2xl">
                         {exp.role}
                       </h3>
                     </div>
 
-                    <span className="rounded-full border border-[#6366F1]/40 bg-[#312E81]/35 px-3.5 py-1 font-mono text-xs font-medium text-[#818CF8]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6366F1]/40 bg-[#312E81]/40 px-3.5 py-1 font-mono text-xs font-medium text-[#818CF8]">
+                      <CalendarClock className="h-3.5 w-3.5 text-[#6366F1]" aria-hidden="true" />
                       {exp.period || 'Current'}
                     </span>
                   </div>
@@ -73,10 +86,13 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
                         {exp.areasOfInvolvement.map((area) => (
                           <li
                             key={area}
-                            className="flex items-center gap-2 text-sm text-[#E5E7EB]"
+                            className="flex items-start gap-2.5 text-sm text-[#E5E7EB]"
                           >
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#6366F1]" aria-hidden="true" />
-                            {area}
+                            <span
+                              className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#6366F1]"
+                              aria-hidden="true"
+                            />
+                            <span>{area}</span>
                           </li>
                         ))}
                       </ul>
@@ -91,7 +107,7 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
                         {exp.relatedProjects.map((projectName) => (
                           <span
                             key={projectName}
-                            className="rounded-lg border border-[#1F2937] bg-[#050505]/70 px-3 py-2 text-xs font-medium text-[#E5E7EB]"
+                            className="rounded-lg border border-[#1F2937] bg-[#050505]/75 px-3 py-2 text-xs font-medium text-[#E5E7EB] transition-colors hover:border-[#6366F1]/50 hover:text-white"
                           >
                             {projectName}
                           </span>
@@ -100,10 +116,10 @@ export function ExperienceSection({ experiences }: ExperienceSectionProps) {
                     </div>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   )

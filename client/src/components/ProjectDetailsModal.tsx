@@ -1,6 +1,7 @@
 import { Calendar, ExternalLink, FolderKanban, X } from 'lucide-react'
-import { useEffect, useId, useRef } from 'react'
+import { useCallback, useEffect, useId, useRef } from 'react'
 import type { Project } from '../types/portfolio'
+import { ProjectImageGallery } from './ProjectImageGallery'
 import { GitHubIcon } from './SocialIcons'
 
 interface ProjectDetailsModalProps {
@@ -8,23 +9,80 @@ interface ProjectDetailsModalProps {
   onClose: () => void
 }
 
+let cachedSupportsDisplayTransition: boolean | undefined
+
+function canTransitionDisplay(): boolean {
+  if (cachedSupportsDisplayTransition !== undefined) {
+    return cachedSupportsDisplayTransition
+  }
+  if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+    return false
+  }
+  const probe = document.createElement('div')
+  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;'
+  document.body.appendChild(probe)
+  void getComputedStyle(probe).display
+  probe.style.display = 'none'
+  cachedSupportsDisplayTransition = getComputedStyle(probe).display === 'block'
+  probe.remove()
+  return cachedSupportsDisplayTransition
+}
+
+function supportsTopLayerExit(): boolean {
+  return Boolean(window.CSS?.supports?.('overlay', 'auto')) && canTransitionDisplay()
+}
+
 export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const pressedOutsideRef = useRef(false)
   const titleId = useId()
+
+  const closeWithAnimation = useCallback(async () => {
+    const dialog = dialogRef.current
+    if (!dialog || !dialog.open) return
+
+    if (!supportsTopLayerExit()) {
+      dialog.setAttribute('data-closing', '')
+      const animations = dialog.getAnimations({ subtree: true })
+      if (animations.length > 0) {
+        await Promise.race([
+          Promise.allSettled(animations.map((a) => a.finished)),
+          new Promise((resolve) => window.setTimeout(resolve, 350)),
+        ])
+      }
+      if (!dialog.hasAttribute('data-closing')) return
+      dialog.removeAttribute('data-closing')
+    }
+
+    dialog.close()
+  }, [])
 
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
 
     if (project) {
+      dialog.removeAttribute('data-closing')
       if (!dialog.open) {
         dialog.showModal()
       }
     } else if (dialog.open) {
-      dialog.close()
+      void closeWithAnimation()
     }
-  }, [project])
+  }, [project, closeWithAnimation])
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+
+    const onCancel = (event: Event) => {
+      event.preventDefault()
+      void closeWithAnimation()
+    }
+
+    dialog.addEventListener('cancel', onCancel)
+    return () => dialog.removeEventListener('cancel', onCancel)
+  }, [closeWithAnimation])
 
   // Native closedby="any" fallback for browsers without HTMLDialogElement.prototype.closedBy
   useEffect(() => {
@@ -46,7 +104,7 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
     }
     const onPointerUp = (e: PointerEvent) => {
       if (pressedOutsideRef.current && isOutside(e)) {
-        dialog.close()
+        void closeWithAnimation()
       }
       pressedOutsideRef.current = false
     }
@@ -57,12 +115,13 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
       dialog.removeEventListener('pointerdown', onPointerDown)
       dialog.removeEventListener('pointerup', onPointerUp)
     }
-  }, [])
+  }, [closeWithAnimation])
 
   const handleCloseEvent = () => {
     const dialog = dialogRef.current
     if (dialog) {
       dialog.returnValue = ''
+      dialog.removeAttribute('data-closing')
     }
     onClose()
   }
@@ -73,13 +132,13 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby={titleId}
       onClose={handleCloseEvent}
-      className="w-[calc(100%-2rem)] max-w-2xl rounded-2xl border border-[#1F2937] bg-[#111827] p-0 text-[#E5E7EB] shadow-[0_0_60px_rgba(99,102,241,0.28)]"
+      className="wolf-dialog max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-2xl border border-[#1F2937] bg-[#111827] p-0 text-[#E5E7EB] shadow-[0_0_70px_rgba(99,102,241,0.3)]"
     >
       {project && (
         <div className="p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4 border-b border-[#1F2937] pb-5">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#6366F1]/40 bg-[#312E81]/40 px-3 py-1 font-mono text-xs text-[#818CF8]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#6366F1]/40 bg-[#312E81]/45 px-3 py-1 font-mono text-xs text-[#818CF8]">
                 <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
                 {project.category}
               </div>
@@ -93,7 +152,7 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
 
             <button
               type="button"
-              onClick={() => dialogRef.current?.close()}
+              onClick={() => void closeWithAnimation()}
               aria-label="Close project details"
               className="rounded-lg border border-[#1F2937] bg-[#050505]/70 p-2 text-[#9CA3AF] transition-colors hover:border-[#6366F1]/50 hover:text-white"
             >
@@ -102,6 +161,13 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
           </div>
 
           <div className="mt-6 space-y-6">
+            <ProjectImageGallery
+              key={project.id}
+              images={project.images ?? []}
+              category={project.category}
+              title={project.title}
+            />
+
             <div>
               <h2 className="font-mono text-xs font-semibold tracking-wider text-[#9CA3AF] uppercase">
                 Architecture &amp; Overview
@@ -155,12 +221,12 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
                     className="inline-flex items-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#818CF8]"
                   >
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    Live Preview
+                    Live Demo
                   </a>
                 )}
                 <button
                   type="button"
-                  onClick={() => dialogRef.current?.close()}
+                  onClick={() => void closeWithAnimation()}
                   className="rounded-lg border border-[#1F2937] px-4 py-2 text-xs font-semibold text-[#E5E7EB] hover:bg-white/5 hover:text-white"
                 >
                   Close

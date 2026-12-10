@@ -5,6 +5,24 @@ export const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.PROD ? '/api/v1' : 'http://localhost:5099/api/v1')
 
+const API_ORIGIN = /^https?:\/\//i.test(API_BASE_URL)
+  ? new URL(API_BASE_URL).origin
+  : ''
+
+export function resolveApiAssetUrl(pathOrUrl: string): string {
+  if (
+    /^https?:\/\//i.test(pathOrUrl) ||
+    pathOrUrl.startsWith('blob:') ||
+    pathOrUrl.startsWith('data:')
+  ) {
+    return pathOrUrl
+  }
+  if (pathOrUrl.startsWith('/')) {
+    return `${API_ORIGIN}${pathOrUrl}`
+  }
+  return `${API_BASE_URL}/${pathOrUrl}`
+}
+
 // Access token kept strictly in memory (never localStorage/sessionStorage)
 let inMemoryAccessToken: string | null = null
 let refreshPromise: Promise<string | null> | null = null
@@ -35,6 +53,9 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (inMemoryAccessToken) {
     config.headers.Authorization = `Bearer ${inMemoryAccessToken}`
+  }
+  if (config.data instanceof FormData) {
+    delete config.headers['Content-Type']
   }
   return config
 })

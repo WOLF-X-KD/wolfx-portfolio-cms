@@ -61,17 +61,26 @@ export function HomePage() {
 
       <main>
         {loading ? (
-          <div className="mx-auto max-w-7xl px-4 py-28 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-3xl space-y-6 text-center">
-              <div className="mx-auto h-7 w-52 animate-pulse rounded-full bg-[#111827]" />
-              <div className="mx-auto h-16 w-72 animate-pulse rounded-xl bg-[#111827]" />
-              <div className="mx-auto h-6 w-80 animate-pulse rounded-lg bg-[#111827]" />
-              <div className="mx-auto h-12 w-96 animate-pulse rounded-xl bg-[#111827]" />
+          <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
+            <div className="grid items-center gap-12 lg:grid-cols-12">
+              <div className="space-y-5 lg:col-span-7">
+                <div className="h-7 w-60 animate-pulse rounded-full bg-[#111827]" />
+                <div className="h-14 w-80 animate-pulse rounded-xl bg-[#111827] sm:w-96" />
+                <div className="h-6 w-72 animate-pulse rounded-lg bg-[#111827]" />
+                <div className="h-20 w-full max-w-xl animate-pulse rounded-xl bg-[#111827]" />
+                <div className="flex gap-3">
+                  <div className="h-12 w-40 animate-pulse rounded-xl bg-[#111827]" />
+                  <div className="h-12 w-36 animate-pulse rounded-xl bg-[#111827]" />
+                </div>
+              </div>
+              <div className="mx-auto w-full max-w-md lg:col-span-5">
+                <div className="h-80 w-full animate-pulse rounded-3xl bg-[#111827]" />
+              </div>
             </div>
           </div>
         ) : loadError || !portfolio ? (
           <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center px-4 text-center">
-            <div className="rounded-2xl border border-[#1F2937] bg-[#111827]/80 p-8 backdrop-blur-md">
+            <div className="wolf-surface rounded-2xl p-8 backdrop-blur-md">
               <Database className="mx-auto h-10 w-10 text-[#6366F1]" aria-hidden="true" />
               <h1 className="mt-4 font-display text-xl font-bold text-white">
                 Database Connection Unavailable

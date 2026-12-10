@@ -10,6 +10,8 @@ import {
 import { useEffect, useState } from 'react'
 import { portfolioApi } from '../services/portfolioApi'
 import type { GitHubUserStats, Profile } from '../types/portfolio'
+import { Reveal, SectionHeader } from './MotionPrimitives'
+import { WOLF_EASE, WOLF_VIEWPORT } from './motionConfig'
 import { GitHubIcon } from './SocialIcons'
 
 interface AboutSectionProps {
@@ -33,158 +35,158 @@ export function AboutSection({ profile }: AboutSectionProps) {
 
   useEffect(() => {
     let active = true
-    const loadGitHub = async () => {
-      try {
-        const data = await portfolioApi.getGitHubStats('WOLF-X-KD')
+    portfolioApi
+      .getGitHubStats('WOLF-X-KD')
+      .then((data) => {
         if (active) {
           setGithubStats(data)
           setIsLiveGitHub(true)
         }
-      } catch {
+      })
+      .catch(() => {
         // Keep graceful fallback when GitHub API is rate-limited or offline
-      }
-    }
-    void loadGitHub()
+      })
     return () => {
       active = false
     }
   }, [])
 
   return (
-    <section id="about" className="py-20 sm:py-24">
+    <section id="about" tabIndex={-1} className="relative py-20 outline-none sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.45 }}
-        >
-          <div className="mb-12">
-            <span className="font-mono text-xs font-semibold tracking-widest text-[#818CF8] uppercase">
-              01 // ABOUT ME
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
-              Architecting Reliable &amp; Intelligent Software
-            </h2>
-          </div>
+        <SectionHeader
+          eyebrow="01 // ABOUT ME"
+          title="Architecting Reliable & Intelligent Software"
+          subtitle="Combining clean software architecture, enterprise full-stack engineering, and applied AI research."
+        />
 
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-            {/* Left Column: Bio & Highlights */}
-            <div className="space-y-6 lg:col-span-7">
-              <div className="rounded-2xl border border-[#1F2937] bg-[#111827]/75 p-6 backdrop-blur-md sm:p-8">
-                <p className="text-base leading-relaxed text-[#E5E7EB] sm:text-lg">
-                  {profile.bio}
-                </p>
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Left Column: Bio & Highlights */}
+          <Reveal className="lg:col-span-7">
+            <div className="wolf-surface wolf-surface-interactive rounded-2xl p-6 backdrop-blur-md sm:p-8">
+              <p className="text-base leading-relaxed text-[#E5E7EB] sm:text-lg">
+                {profile.bio}
+              </p>
 
-                <div className="mt-7 border-t border-[#1F2937] pt-6">
-                  <h3 className="font-mono text-xs font-semibold tracking-wider text-[#9CA3AF] uppercase">
-                    Key Highlights
-                  </h3>
-                  <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {profile.highlights.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2.5 text-sm text-[#E5E7EB]"
-                      >
-                        <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#6366F1]"
-                          aria-hidden="true"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              <div className="mt-7 border-t border-[#1F2937] pt-6">
+                <h3 className="font-mono text-xs font-semibold tracking-wider text-[#9CA3AF] uppercase">
+                  Engineering Highlights
+                </h3>
+                <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {profile.highlights.map((item, idx) => (
+                    <motion.li
+                      key={item}
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={WOLF_VIEWPORT}
+                      transition={{
+                        duration: 0.35,
+                        delay: Math.min(idx * 0.04, 0.25),
+                        ease: WOLF_EASE,
+                      }}
+                      className="group flex items-start gap-2.5 rounded-xl border border-transparent p-2 text-sm text-[#E5E7EB] transition-colors hover:border-[#1F2937] hover:bg-[#050505]/50"
+                    >
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#6366F1] transition-transform duration-200 group-hover:scale-110"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </motion.li>
+                  ))}
+                </ul>
               </div>
             </div>
+          </Reveal>
 
-            {/* Right Column: Live GitHub Summary Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#1F2937] bg-[#111827]/85 p-6 shadow-[0_0_40px_rgba(49,46,129,0.2)] backdrop-blur-md">
-                <div className="flex items-center justify-between border-b border-[#1F2937] pb-4">
-                  <div className="flex items-center gap-2 font-mono text-xs text-[#9CA3AF]">
-                    <Terminal className="h-4 w-4 text-[#6366F1]" aria-hidden="true" />
-                    <span>github.com/{githubStats.login}</span>
-                  </div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] ${
-                      isLiveGitHub
-                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                        : 'bg-[#312E81]/40 text-[#818CF8] border border-[#6366F1]/30'
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        isLiveGitHub ? 'bg-emerald-400' : 'bg-[#818CF8]'
-                      }`}
-                    />
-                    {isLiveGitHub ? 'Live API' : 'Profile'}
-                  </span>
+          {/* Right Column: Live GitHub Summary Card */}
+          <Reveal delay={0.1} className="lg:col-span-5">
+            <div className="wolf-surface wolf-surface-interactive rounded-2xl p-6 backdrop-blur-md">
+              <div className="flex items-center justify-between border-b border-[#1F2937] pb-4">
+                <div className="flex items-center gap-2 font-mono text-xs text-[#9CA3AF]">
+                  <Terminal className="h-4 w-4 text-[#6366F1]" aria-hidden="true" />
+                  <span>github.com/{githubStats.login}</span>
                 </div>
-
-                <div className="mt-5 flex items-center gap-4">
-                  <img
-                    src={githubStats.avatar_url}
-                    alt={`${githubStats.login} GitHub avatar`}
-                    width={64}
-                    height={64}
-                    loading="lazy"
-                    className="h-16 w-16 rounded-xl border border-[#6366F1]/40 bg-[#050505] object-cover"
-                  />
-                  <div className="min-w-0">
-                    <h3 className="truncate text-lg font-bold text-white">
-                      {githubStats.name || profile.fullName}
-                    </h3>
-                    <p className="font-mono text-sm text-[#818CF8]">
-                      @{githubStats.login}
-                    </p>
-                  </div>
-                </div>
-
-                {githubStats.bio && (
-                  <p className="mt-4 text-sm leading-relaxed text-[#9CA3AF]">
-                    {githubStats.bio}
-                  </p>
-                )}
-
-                <div className="mt-6 grid grid-cols-3 gap-3">
-                  <div className="rounded-xl border border-[#1F2937] bg-[#050505]/70 p-3 text-center">
-                    <FolderGit2 className="mx-auto h-4 w-4 text-[#818CF8]" aria-hidden="true" />
-                    <p className="mt-1.5 font-mono text-xl font-bold text-white">
-                      {githubStats.public_repos}
-                    </p>
-                    <p className="text-[11px] text-[#9CA3AF]">Repositories</p>
-                  </div>
-                  <div className="rounded-xl border border-[#1F2937] bg-[#050505]/70 p-3 text-center">
-                    <Users className="mx-auto h-4 w-4 text-[#6366F1]" aria-hidden="true" />
-                    <p className="mt-1.5 font-mono text-xl font-bold text-white">
-                      {githubStats.followers}
-                    </p>
-                    <p className="text-[11px] text-[#9CA3AF]">Followers</p>
-                  </div>
-                  <div className="rounded-xl border border-[#1F2937] bg-[#050505]/70 p-3 text-center">
-                    <UserCheck className="mx-auto h-4 w-4 text-[#818CF8]" aria-hidden="true" />
-                    <p className="mt-1.5 font-mono text-xl font-bold text-white">
-                      {githubStats.following}
-                    </p>
-                    <p className="text-[11px] text-[#9CA3AF]">Following</p>
-                  </div>
-                </div>
-
-                <a
-                  href={profile.socialLinks.gitHub || githubStats.html_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-[#6366F1]/40 bg-[#312E81]/30 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:border-[#818CF8] hover:bg-[#6366F1]/30"
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] ${
+                    isLiveGitHub
+                      ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
+                      : 'border border-[#6366F1]/30 bg-[#312E81]/40 text-[#818CF8]'
+                  }`}
                 >
-                  <GitHubIcon className="h-4 w-4" />
-                  View GitHub Profile
-                  <ExternalLink className="h-3.5 w-3.5 text-[#818CF8]" aria-hidden="true" />
-                </a>
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      isLiveGitHub ? 'bg-emerald-400' : 'bg-[#818CF8]'
+                    }`}
+                  />
+                  {isLiveGitHub ? 'Live API' : 'Profile'}
+                </span>
               </div>
+
+              <div className="mt-5 flex items-center gap-4">
+                <img
+                  src={githubStats.avatar_url}
+                  alt={`${githubStats.login} GitHub avatar`}
+                  width={64}
+                  height={64}
+                  loading="lazy"
+                  className="h-16 w-16 rounded-xl border border-[#6366F1]/40 bg-[#050505] object-cover transition-transform duration-300 hover:scale-105"
+                />
+                <div className="min-w-0">
+                  <h3 className="truncate text-lg font-bold text-white">
+                    {githubStats.name || profile.fullName}
+                  </h3>
+                  <p className="font-mono text-sm text-[#818CF8]">
+                    @{githubStats.login}
+                  </p>
+                </div>
+              </div>
+
+              {githubStats.bio && (
+                <p className="mt-4 text-sm leading-relaxed text-[#9CA3AF]">
+                  {githubStats.bio}
+                </p>
+              )}
+
+              <div className="mt-6 grid grid-cols-3 gap-3">
+                <div className="rounded-xl border border-[#1F2937] bg-[#050505]/75 p-3 text-center transition-colors hover:border-[#6366F1]/50">
+                  <FolderGit2 className="mx-auto h-4 w-4 text-[#818CF8]" aria-hidden="true" />
+                  <p className="mt-1.5 font-mono text-xl font-bold text-white">
+                    {githubStats.public_repos}
+                  </p>
+                  <p className="text-[11px] text-[#9CA3AF]">Repositories</p>
+                </div>
+                <div className="rounded-xl border border-[#1F2937] bg-[#050505]/75 p-3 text-center transition-colors hover:border-[#6366F1]/50">
+                  <Users className="mx-auto h-4 w-4 text-[#6366F1]" aria-hidden="true" />
+                  <p className="mt-1.5 font-mono text-xl font-bold text-white">
+                    {githubStats.followers}
+                  </p>
+                  <p className="text-[11px] text-[#9CA3AF]">Followers</p>
+                </div>
+                <div className="rounded-xl border border-[#1F2937] bg-[#050505]/75 p-3 text-center transition-colors hover:border-[#6366F1]/50">
+                  <UserCheck className="mx-auto h-4 w-4 text-[#818CF8]" aria-hidden="true" />
+                  <p className="mt-1.5 font-mono text-xl font-bold text-white">
+                    {githubStats.following}
+                  </p>
+                  <p className="text-[11px] text-[#9CA3AF]">Following</p>
+                </div>
+              </div>
+
+              <a
+                href={profile.socialLinks.gitHub || githubStats.html_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-[#6366F1]/40 bg-[#312E81]/35 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#818CF8] hover:bg-[#6366F1]/35"
+              >
+                <GitHubIcon className="h-4 w-4" />
+                View GitHub Profile
+                <ExternalLink
+                  className="h-3.5 w-3.5 text-[#818CF8] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </a>
             </div>
-          </div>
-        </motion.div>
+          </Reveal>
+        </div>
       </div>
     </section>
   )
