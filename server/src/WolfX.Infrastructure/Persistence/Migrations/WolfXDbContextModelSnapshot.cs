@@ -209,6 +209,10 @@ namespace WolfX.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
+                    b.Property<string>("ResumeUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.PrimitiveCollection<List<string>>("TypingRoles")
                         .IsRequired()
                         .HasColumnType("text[]");

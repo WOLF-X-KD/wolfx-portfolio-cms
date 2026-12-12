@@ -20,7 +20,8 @@ public record ProfileDto(
     List<string> TypingRoles,
     string Bio,
     List<string> Highlights,
-    SocialLinksDto SocialLinks);
+    SocialLinksDto SocialLinks,
+    string? ResumeUrl = null);
 
 public record UpdateProfileRequest(
     [Required, MaxLength(80)] string BrandName,
@@ -30,7 +31,8 @@ public record UpdateProfileRequest(
     List<string> TypingRoles,
     [Required, MaxLength(4000)] string Bio,
     List<string> Highlights,
-    [Required] SocialLinksDto SocialLinks);
+    [Required] SocialLinksDto SocialLinks,
+    [MaxLength(500)] string? ResumeUrl = null);
 
 public record ExperienceDto(
     Guid Id,

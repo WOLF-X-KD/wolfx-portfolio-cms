@@ -47,6 +47,9 @@ public sealed class PortfolioService(
         profile.Bio = request.Bio.Trim();
         profile.TypingRoles = CleanList(request.TypingRoles);
         profile.Highlights = CleanList(request.Highlights);
+        profile.ResumeUrl = string.IsNullOrWhiteSpace(request.ResumeUrl)
+            ? null
+            : request.ResumeUrl.Trim();
         profile.SocialLinks.GitHub = request.SocialLinks.GitHub.Trim();
         profile.SocialLinks.LinkedIn = request.SocialLinks.LinkedIn.Trim();
         profile.SocialLinks.Twitter = request.SocialLinks.Twitter.Trim();

@@ -22,7 +22,8 @@ internal static class EntityMappings
                 profile.SocialLinks.Facebook,
                 profile.SocialLinks.YouTube,
                 profile.SocialLinks.Email,
-                profile.SocialLinks.BuyMeACoffee));
+                profile.SocialLinks.BuyMeACoffee),
+            profile.ResumeUrl);
 
     public static ExperienceDto ToDto(this Experience exp) =>
         new(

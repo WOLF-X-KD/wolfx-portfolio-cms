@@ -21,6 +21,7 @@ public class Profile
     public List<string> TypingRoles { get; set; } = [];
     public string Bio { get; set; } = string.Empty;
     public List<string> Highlights { get; set; } = [];
+    public string? ResumeUrl { get; set; }
     public SocialLinks SocialLinks { get; set; } = new();
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }

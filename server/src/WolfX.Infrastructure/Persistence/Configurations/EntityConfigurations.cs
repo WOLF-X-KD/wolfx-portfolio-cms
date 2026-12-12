@@ -18,6 +18,7 @@ public class ProfileConfiguration : IEntityTypeConfiguration<Profile>
         builder.Property(x => x.Bio).IsRequired().HasMaxLength(4000);
         builder.Property(x => x.TypingRoles).HasColumnType("text[]");
         builder.Property(x => x.Highlights).HasColumnType("text[]");
+        builder.Property(x => x.ResumeUrl).HasMaxLength(500);
 
         builder.OwnsOne(x => x.SocialLinks, sl =>
         {
