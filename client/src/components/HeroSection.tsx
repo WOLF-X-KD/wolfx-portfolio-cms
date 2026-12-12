@@ -51,11 +51,11 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
         aria-hidden="true"
       />
       <div
-        className="wolf-ambient-float pointer-events-none absolute -top-36 left-1/3 h-[420px] w-[680px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#6366F1]/22 via-[#312E81]/18 to-transparent blur-3xl"
+        className="pointer-events-none absolute -top-36 left-1/3 h-[420px] w-[680px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[#6366F1]/22 via-[#312E81]/18 to-transparent blur-3xl"
         aria-hidden="true"
       />
       <div
-        className="wolf-ambient-float-delayed pointer-events-none absolute top-24 right-0 h-[320px] w-[420px] rounded-full bg-gradient-to-bl from-[#818CF8]/14 via-[#312E81]/15 to-transparent blur-3xl"
+        className="pointer-events-none absolute top-24 right-0 h-[320px] w-[420px] rounded-full bg-gradient-to-bl from-[#818CF8]/14 via-[#312E81]/15 to-transparent blur-3xl"
         aria-hidden="true"
       />
 

@@ -45,7 +45,7 @@ body {
   background-color: #050505;
   color: #E5E7EB;
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Native Scroll-Driven Progress Bar (with JS fallback for unsupported browsers) */
@@ -55,7 +55,6 @@ body {
   inset-inline: 0;
   height: 2px;
   z-index: 50;
-  pointer-events-none: none;
   pointer-events: none;
   background: linear-gradient(90deg, #312E81 0%, #6366F1 55%, #818CF8 100%);
   transform-origin: 0 50%;
