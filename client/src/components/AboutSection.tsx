@@ -8,6 +8,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { extractGitHubHandle } from '../config/fallbackPortfolio'
 import { portfolioApi } from '../services/portfolioApi'
 import type { GitHubUserStats, Profile } from '../types/portfolio'
 import { Reveal, SectionHeader } from './MotionPrimitives'
@@ -18,38 +19,34 @@ interface AboutSectionProps {
   profile: Profile
 }
 
-const FALLBACK_GITHUB: GitHubUserStats = {
-  login: 'WOLF-X-KD',
-  avatar_url: 'https://github.com/WOLF-X-KD.png',
-  html_url: 'https://github.com/WOLF-X-KD',
-  name: 'K. Dinupa Dulnith',
-  bio: 'Software Engineer | Full-Stack Developer | AI Enthusiast',
-  public_repos: 25,
-  followers: 30,
-  following: 20,
-}
-
 export function AboutSection({ profile }: AboutSectionProps) {
-  const [githubStats, setGithubStats] = useState<GitHubUserStats>(FALLBACK_GITHUB)
-  const [isLiveGitHub, setIsLiveGitHub] = useState(false)
+  const githubHandle = extractGitHubHandle(profile.socialLinks.gitHub)
+  const [githubStats, setGithubStats] = useState<GitHubUserStats | null>(null)
+  const isLiveGitHub = githubStats !== null
 
   useEffect(() => {
     let active = true
     portfolioApi
-      .getGitHubStats('WOLF-X-KD')
+      .getGitHubStats(githubHandle)
       .then((data) => {
         if (active) {
           setGithubStats(data)
-          setIsLiveGitHub(true)
         }
       })
       .catch(() => {
-        // Keep graceful fallback when GitHub API is rate-limited or offline
+        if (active) {
+          setGithubStats(null)
+        }
       })
     return () => {
       active = false
     }
-  }, [])
+  }, [githubHandle])
+
+  const displayLogin = githubStats?.login ?? githubHandle
+  const displayAvatar = githubStats?.avatar_url ?? `https://github.com/${githubHandle}.png`
+  const displayProfileUrl =
+    profile.socialLinks.gitHub || githubStats?.html_url || `https://github.com/${githubHandle}`
 
   return (
     <section id="about" tabIndex={-1} className="relative py-20 outline-none sm:py-24">
@@ -104,7 +101,7 @@ export function AboutSection({ profile }: AboutSectionProps) {
               <div className="flex items-center justify-between border-b border-[#1F2937] pb-4">
                 <div className="flex items-center gap-2 font-mono text-xs text-[#9CA3AF]">
                   <Terminal className="h-4 w-4 text-[#6366F1]" aria-hidden="true" />
-                  <span>github.com/{githubStats.login}</span>
+                  <span>github.com/{displayLogin}</span>
                 </div>
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] ${
@@ -124,8 +121,8 @@ export function AboutSection({ profile }: AboutSectionProps) {
 
               <div className="mt-5 flex items-center gap-4">
                 <img
-                  src={githubStats.avatar_url}
-                  alt={`${githubStats.login} GitHub avatar`}
+                  src={displayAvatar}
+                  alt={`${displayLogin} GitHub avatar`}
                   width={64}
                   height={64}
                   loading="lazy"
@@ -133,46 +130,48 @@ export function AboutSection({ profile }: AboutSectionProps) {
                 />
                 <div className="min-w-0">
                   <h3 className="truncate text-lg font-bold text-white">
-                    {githubStats.name || profile.fullName}
+                    {githubStats?.name || profile.fullName}
                   </h3>
                   <p className="font-mono text-sm text-[#818CF8]">
-                    @{githubStats.login}
+                    @{displayLogin}
                   </p>
                 </div>
               </div>
 
-              {githubStats.bio && (
+              {githubStats?.bio && (
                 <p className="mt-4 text-sm leading-relaxed text-[#9CA3AF]">
                   {githubStats.bio}
                 </p>
               )}
 
-              <div className="mt-6 grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-[#1F2937] bg-[#050505]/75 p-3 text-center transition-colors hover:border-[#6366F1]/50">
-                  <FolderGit2 className="mx-auto h-4 w-4 text-[#818CF8]" aria-hidden="true" />
-                  <p className="mt-1.5 font-mono text-xl font-bold text-white">
-                    {githubStats.public_repos}
-                  </p>
-                  <p className="text-[11px] text-[#9CA3AF]">Repositories</p>
+              {githubStats && (
+                <div className="mt-6 grid grid-cols-3 gap-3">
+                  <div className="rounded-xl border border-[#1F2937] bg-[#050505]/75 p-3 text-center transition-colors hover:border-[#6366F1]/50">
+                    <FolderGit2 className="mx-auto h-4 w-4 text-[#818CF8]" aria-hidden="true" />
+                    <p className="mt-1.5 font-mono text-xl font-bold text-white">
+                      {githubStats.public_repos}
+                    </p>
+                    <p className="text-[11px] text-[#9CA3AF]">Repositories</p>
+                  </div>
+                  <div className="rounded-xl border border-[#1F2937] bg-[#050505]/75 p-3 text-center transition-colors hover:border-[#6366F1]/50">
+                    <Users className="mx-auto h-4 w-4 text-[#6366F1]" aria-hidden="true" />
+                    <p className="mt-1.5 font-mono text-xl font-bold text-white">
+                      {githubStats.followers}
+                    </p>
+                    <p className="text-[11px] text-[#9CA3AF]">Followers</p>
+                  </div>
+                  <div className="rounded-xl border border-[#1F2937] bg-[#050505]/75 p-3 text-center transition-colors hover:border-[#6366F1]/50">
+                    <UserCheck className="mx-auto h-4 w-4 text-[#818CF8]" aria-hidden="true" />
+                    <p className="mt-1.5 font-mono text-xl font-bold text-white">
+                      {githubStats.following}
+                    </p>
+                    <p className="text-[11px] text-[#9CA3AF]">Following</p>
+                  </div>
                 </div>
-                <div className="rounded-xl border border-[#1F2937] bg-[#050505]/75 p-3 text-center transition-colors hover:border-[#6366F1]/50">
-                  <Users className="mx-auto h-4 w-4 text-[#6366F1]" aria-hidden="true" />
-                  <p className="mt-1.5 font-mono text-xl font-bold text-white">
-                    {githubStats.followers}
-                  </p>
-                  <p className="text-[11px] text-[#9CA3AF]">Followers</p>
-                </div>
-                <div className="rounded-xl border border-[#1F2937] bg-[#050505]/75 p-3 text-center transition-colors hover:border-[#6366F1]/50">
-                  <UserCheck className="mx-auto h-4 w-4 text-[#818CF8]" aria-hidden="true" />
-                  <p className="mt-1.5 font-mono text-xl font-bold text-white">
-                    {githubStats.following}
-                  </p>
-                  <p className="text-[11px] text-[#9CA3AF]">Following</p>
-                </div>
-              </div>
+              )}
 
               <a
-                href={profile.socialLinks.gitHub || githubStats.html_url}
+                href={displayProfileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-[#6366F1]/40 bg-[#312E81]/35 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#818CF8] hover:bg-[#6366F1]/35"
