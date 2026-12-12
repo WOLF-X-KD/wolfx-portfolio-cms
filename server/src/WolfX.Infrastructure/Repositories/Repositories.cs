@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WolfX.Application.DTOs;
 using WolfX.Application.Interfaces;
 using WolfX.Domain.Entities;
 using WolfX.Infrastructure.Persistence;
@@ -85,6 +86,9 @@ public sealed class ProjectRepository(WolfXDbContext context) : IProjectReposito
     public Task<Project?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         context.Projects.FirstOrDefaultAsync(p => p.Id == id, ct);
 
+    public Task<bool> ExistsAsync(Guid id, CancellationToken ct = default) =>
+        context.Projects.AnyAsync(p => p.Id == id, ct);
+
     public async Task<Project> AddAsync(Project project, CancellationToken ct = default)
     {
         await context.Projects.AddAsync(project, ct);
@@ -102,6 +106,87 @@ public sealed class ProjectRepository(WolfXDbContext context) : IProjectReposito
     {
         context.Projects.Remove(project);
         await context.SaveChangesAsync(ct);
+    }
+
+    public async Task<Dictionary<Guid, List<ProjectImageMetadata>>> GetImageMetadataByProjectIdsAsync(
+        IEnumerable<Guid> projectIds,
+        CancellationToken ct = default)
+    {
+        var idList = projectIds.Distinct().ToList();
+        if (idList.Count == 0)
+        {
+            return [];
+        }
+
+        var items = await context.ProjectImages
+            .AsNoTracking()
+            .Where(img => idList.Contains(img.ProjectId))
+            .OrderBy(img => img.DisplayOrder)
+            .ThenBy(img => img.CreatedAt)
+            .Select(img => new ProjectImageMetadata(
+                img.Id,
+                img.ProjectId,
+                img.FileName,
+                img.ContentType,
+                img.DisplayOrder,
+                img.CreatedAt))
+            .ToListAsync(ct);
+
+        return items
+            .GroupBy(img => img.ProjectId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    public Task<ProjectImageBinary?> GetImageBinaryAsync(Guid projectId, Guid imageId, CancellationToken ct = default) =>
+        context.ProjectImages
+            .AsNoTracking()
+            .Where(img => img.ProjectId == projectId && img.Id == imageId)
+            .Select(img => new ProjectImageBinary(
+                img.Id,
+                img.ProjectId,
+                img.FileName,
+                img.ContentType,
+                img.Data))
+            .FirstOrDefaultAsync(ct);
+
+    public Task<int> GetImageCountAsync(Guid projectId, CancellationToken ct = default) =>
+        context.ProjectImages.CountAsync(img => img.ProjectId == projectId, ct);
+
+    public async Task<int> GetMaxImageOrderAsync(Guid projectId, CancellationToken ct = default)
+    {
+        var maxOrder = await context.ProjectImages
+            .Where(img => img.ProjectId == projectId)
+            .MaxAsync(img => (int?)img.DisplayOrder, ct);
+        return maxOrder ?? 0;
+    }
+
+    public async Task AddImagesAsync(List<ProjectImage> images, CancellationToken ct = default)
+    {
+        await context.ProjectImages.AddRangeAsync(images, ct);
+        await context.SaveChangesAsync(ct);
+    }
+
+    public async Task ReorderImagesAsync(
+        Guid projectId,
+        IReadOnlyList<(Guid ImageId, int DisplayOrder)> newOrders,
+        CancellationToken ct = default)
+    {
+        await using var transaction = await context.Database.BeginTransactionAsync(ct);
+        foreach (var (imageId, displayOrder) in newOrders)
+        {
+            await context.ProjectImages
+                .Where(img => img.ProjectId == projectId && img.Id == imageId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(img => img.DisplayOrder, displayOrder), ct);
+        }
+        await transaction.CommitAsync(ct);
+    }
+
+    public async Task<bool> DeleteImageAsync(Guid projectId, Guid imageId, CancellationToken ct = default)
+    {
+        var deletedRows = await context.ProjectImages
+            .Where(img => img.ProjectId == projectId && img.Id == imageId)
+            .ExecuteDeleteAsync(ct);
+        return deletedRows > 0;
     }
 }
 

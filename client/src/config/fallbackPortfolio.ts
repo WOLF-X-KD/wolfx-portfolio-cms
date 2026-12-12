@@ -88,6 +88,7 @@ export const FALLBACK_PORTFOLIO: PortfolioAggregate = {
       liveUrl: null,
       displayOrder: 1,
       createdAt: '2026-01-01T00:00:00Z',
+      images: [],
     },
     {
       id: 'fallback-proj-2',
@@ -101,6 +102,7 @@ export const FALLBACK_PORTFOLIO: PortfolioAggregate = {
       liveUrl: null,
       displayOrder: 2,
       createdAt: '2026-01-01T00:00:00Z',
+      images: [],
     },
     {
       id: 'fallback-proj-3',
@@ -114,6 +116,7 @@ export const FALLBACK_PORTFOLIO: PortfolioAggregate = {
       liveUrl: null,
       displayOrder: 3,
       createdAt: '2026-01-01T00:00:00Z',
+      images: [],
     },
     {
       id: 'fallback-proj-4',
@@ -127,6 +130,7 @@ export const FALLBACK_PORTFOLIO: PortfolioAggregate = {
       liveUrl: null,
       displayOrder: 4,
       createdAt: '2026-01-01T00:00:00Z',
+      images: [],
     },
   ],
   skillCategories: [

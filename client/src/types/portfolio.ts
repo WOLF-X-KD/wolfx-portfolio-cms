@@ -32,6 +32,13 @@ export interface Experience {
   displayOrder: number
 }
 
+export interface ProjectImage {
+  id: string
+  url: string
+  fileName: string
+  displayOrder: number
+}
+
 export interface Project {
   id: string
   title: string
@@ -43,6 +50,7 @@ export interface Project {
   liveUrl?: string | null
   displayOrder: number
   createdAt: string
+  images: ProjectImage[]
 }
 
 export interface Skill {

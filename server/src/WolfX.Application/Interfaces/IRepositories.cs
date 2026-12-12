@@ -1,3 +1,4 @@
+using WolfX.Application.DTOs;
 using WolfX.Domain.Entities;
 
 namespace WolfX.Application.Interfaces;
@@ -18,9 +19,17 @@ public interface IProjectRepository
 {
     Task<List<Project>> GetAllAsync(string? category = null, string? tech = null, bool? featuredOnly = null, CancellationToken ct = default);
     Task<Project?> GetByIdAsync(Guid id, CancellationToken ct = default);
+    Task<bool> ExistsAsync(Guid id, CancellationToken ct = default);
     Task<Project> AddAsync(Project project, CancellationToken ct = default);
     Task UpdateAsync(Project project, CancellationToken ct = default);
     Task DeleteAsync(Project project, CancellationToken ct = default);
+    Task<Dictionary<Guid, List<ProjectImageMetadata>>> GetImageMetadataByProjectIdsAsync(IEnumerable<Guid> projectIds, CancellationToken ct = default);
+    Task<ProjectImageBinary?> GetImageBinaryAsync(Guid projectId, Guid imageId, CancellationToken ct = default);
+    Task<int> GetImageCountAsync(Guid projectId, CancellationToken ct = default);
+    Task<int> GetMaxImageOrderAsync(Guid projectId, CancellationToken ct = default);
+    Task AddImagesAsync(List<ProjectImage> images, CancellationToken ct = default);
+    Task ReorderImagesAsync(Guid projectId, IReadOnlyList<(Guid ImageId, int DisplayOrder)> newOrders, CancellationToken ct = default);
+    Task<bool> DeleteImageAsync(Guid projectId, Guid imageId, CancellationToken ct = default);
 }
 
 public interface IExperienceRepository

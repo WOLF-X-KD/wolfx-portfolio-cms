@@ -1,7 +1,7 @@
 import { Calendar, ExternalLink, FolderKanban, X } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef } from 'react'
 import type { Project } from '../types/portfolio'
-import { ProjectPreviewArtwork } from './ProjectPreviewArtwork'
+import { ProjectImageGallery } from './ProjectImageGallery'
 import { GitHubIcon } from './SocialIcons'
 
 interface ProjectDetailsModalProps {
@@ -132,7 +132,7 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby={titleId}
       onClose={handleCloseEvent}
-      className="wolf-dialog max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-[#1F2937] bg-[#111827] p-0 text-[#E5E7EB] shadow-[0_0_70px_rgba(99,102,241,0.3)]"
+      className="wolf-dialog max-h-[90dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-2xl border border-[#1F2937] bg-[#111827] p-0 text-[#E5E7EB] shadow-[0_0_70px_rgba(99,102,241,0.3)]"
     >
       {project && (
         <div className="p-6 sm:p-8">
@@ -161,7 +161,12 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
           </div>
 
           <div className="mt-6 space-y-6">
-            <ProjectPreviewArtwork category={project.category} title={project.title} />
+            <ProjectImageGallery
+              key={project.id}
+              images={project.images ?? []}
+              category={project.category}
+              title={project.title}
+            />
 
             <div>
               <h3 className="font-mono text-xs font-semibold tracking-wider text-[#9CA3AF] uppercase">

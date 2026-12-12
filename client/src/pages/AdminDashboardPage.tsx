@@ -1,10 +1,15 @@
 import {
+  ArrowLeft,
+  ArrowRight,
   Briefcase,
   CheckCheck,
   Code2,
   ExternalLink,
   FolderKanban,
   GraduationCap,
+  ImagePlus,
+  Images,
+  Loader2,
   LogOut,
   Mail,
   MailOpen,
@@ -14,13 +19,23 @@ import {
   Save,
   Trash2,
   UserCog,
+  X,
 } from 'lucide-react'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+} from 'react'
 import { Link } from 'react-router-dom'
 import { WolfLogo } from '../components/WolfLogo'
 import { ConfirmDeleteDialog } from '../components/admin/ConfirmDeleteDialog'
 import { useToast } from '../components/toastContextDef'
 import { useAuth } from '../context/authContextDef'
+import { resolveApiAssetUrl } from '../services/apiClient'
 import { portfolioApi } from '../services/portfolioApi'
 import type {
   ContactMessage,
@@ -28,8 +43,10 @@ import type {
   LearningItem,
   Profile,
   Project,
+  ProjectImage,
   Skill,
 } from '../types/portfolio'
+import { optimizeProjectImages } from '../utils/imageOptimize'
 
 type AdminTab =
   | 'projects'
@@ -91,6 +108,15 @@ export function AdminDashboardPage() {
   const [projGitHub, setProjGitHub] = useState('')
   const [projLive, setProjLive] = useState('')
   const [projOrder, setProjOrder] = useState(1)
+  const [projImages, setProjImages] = useState<ProjectImage[]>([])
+  const [stagedFiles, setStagedFiles] = useState<
+    { id: string; file: File; previewUrl: string }[]
+  >([])
+  const [savingProject, setSavingProject] = useState(false)
+  const [uploadingImages, setUploadingImages] = useState(false)
+  const [isDraggingImages, setIsDraggingImages] = useState(false)
+  const imageInputRef = useRef<HTMLInputElement>(null)
+  const stagedObjectUrlsRef = useRef<Set<string>>(new Set())
 
   // Skill Form State
   const [editingSkillId, setEditingSkillId] = useState<string | null>(null)
@@ -197,6 +223,24 @@ export function AdminDashboardPage() {
     }
   }, [hydrateProfileFields, showToast])
 
+  useEffect(() => {
+    const urls = stagedObjectUrlsRef.current
+    return () => {
+      for (const url of urls) {
+        URL.revokeObjectURL(url)
+      }
+      urls.clear()
+    }
+  }, [])
+
+  const clearStagedFiles = useCallback(() => {
+    for (const url of stagedObjectUrlsRef.current) {
+      URL.revokeObjectURL(url)
+    }
+    stagedObjectUrlsRef.current.clear()
+    setStagedFiles([])
+  }, [])
+
   const resetProjectForm = () => {
     setEditingProjectId(null)
     setProjTitle('')
@@ -207,10 +251,17 @@ export function AdminDashboardPage() {
     setProjGitHub('')
     setProjLive('')
     setProjOrder(projects.length + 1)
+    setProjImages([])
+    clearStagedFiles()
+    if (imageInputRef.current) {
+      imageInputRef.current.value = ''
+    }
   }
 
   const handleProjectSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    if (savingProject || uploadingImages) return
+
     const payload = {
       title: projTitle.trim(),
       category: projCategory.trim(),
@@ -225,23 +276,55 @@ export function AdminDashboardPage() {
       displayOrder: Number(projOrder) || 1,
     }
 
+    setSavingProject(true)
     try {
       if (editingProjectId) {
         const updated = await portfolioApi.adminUpdateProject(editingProjectId, payload)
         setProjects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
         showToast('Project Updated', `"${updated.title}" saved to PostgreSQL.`)
+        resetProjectForm()
       } else {
         const created = await portfolioApi.adminCreateProject(payload)
-        setProjects((prev) => [...prev, created])
-        showToast('Project Created', `"${created.title}" added to portfolio.`)
+        if (stagedFiles.length > 0) {
+          setUploadingImages(true)
+          try {
+            const uploadedImages = await portfolioApi.adminUploadProjectImages(
+              created.id,
+              stagedFiles.map((s) => s.file)
+            )
+            const createdWithImages: Project = { ...created, images: uploadedImages }
+            setProjects((prev) => [...prev, createdWithImages])
+            showToast(
+              'Project Created',
+              `"${created.title}" added with ${uploadedImages.length} image(s).`
+            )
+            resetProjectForm()
+          } catch {
+            setProjects((prev) => [...prev, created])
+            startEditProject(created)
+            showToast(
+              'Images Failed',
+              `"${created.title}" was created, but uploading images failed. Retry below.`,
+              'error'
+            )
+          } finally {
+            setUploadingImages(false)
+          }
+        } else {
+          setProjects((prev) => [...prev, created])
+          showToast('Project Created', `"${created.title}" added to portfolio.`)
+          resetProjectForm()
+        }
       }
-      resetProjectForm()
     } catch {
       showToast('Save Failed', 'Unable to save project changes.', 'error')
+    } finally {
+      setSavingProject(false)
     }
   }
 
   const startEditProject = (p: Project) => {
+    clearStagedFiles()
     setEditingProjectId(p.id)
     setProjTitle(p.title)
     setProjCategory(p.category)
@@ -251,6 +334,146 @@ export function AdminDashboardPage() {
     setProjGitHub(p.gitHubUrl || '')
     setProjLive(p.liveUrl || '')
     setProjOrder(p.displayOrder)
+    setProjImages(p.images ?? [])
+  }
+
+  const handleSelectedImageFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return
+
+    const validFiles = Array.from(fileList).filter((file) =>
+      ['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)
+    )
+    if (validFiles.length === 0) {
+      showToast('Unsupported File', 'Please choose PNG, JPG, WebP, or GIF images.', 'error')
+      return
+    }
+
+    const currentCount = editingProjectId ? projImages.length : stagedFiles.length
+    if (currentCount + validFiles.length > 12) {
+      showToast('Image Limit Reached', 'A project can have at most 12 images.', 'error')
+      return
+    }
+
+    setUploadingImages(true)
+    try {
+      const optimized = await optimizeProjectImages(validFiles)
+      const oversized = optimized.find((f) => f.size > 5 * 1024 * 1024)
+      if (oversized) {
+        showToast(
+          'File Too Large',
+          `"${oversized.name}" is over 5 MB even after optimization.`,
+          'error'
+        )
+        return
+      }
+
+      if (editingProjectId) {
+        const updatedImages = await portfolioApi.adminUploadProjectImages(
+          editingProjectId,
+          optimized
+        )
+        setProjImages(updatedImages)
+        setProjects((prev) =>
+          prev.map((p) => (p.id === editingProjectId ? { ...p, images: updatedImages } : p))
+        )
+        showToast('Images Uploaded', `${optimized.length} image(s) saved to PostgreSQL.`)
+      } else {
+        const nextStaged = optimized.map((file) => {
+          const previewUrl = URL.createObjectURL(file)
+          stagedObjectUrlsRef.current.add(previewUrl)
+          return {
+            id: `${file.name}-${crypto.randomUUID()}`,
+            file,
+            previewUrl,
+          }
+        })
+        setStagedFiles((prev) => [...prev, ...nextStaged])
+      }
+    } catch {
+      showToast('Upload Failed', 'Unable to upload project images.', 'error')
+    } finally {
+      setUploadingImages(false)
+      if (imageInputRef.current) {
+        imageInputRef.current.value = ''
+      }
+    }
+  }
+
+  const handleImageFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    void handleSelectedImageFiles(e.target.files)
+  }
+
+  const handleImageDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    setIsDraggingImages(false)
+    void handleSelectedImageFiles(e.dataTransfer.files)
+  }
+
+  const handleMoveStagedFile = (index: number, direction: -1 | 1) => {
+    const target = index + direction
+    if (target < 0 || target >= stagedFiles.length) return
+    setStagedFiles((prev) => {
+      const next = [...prev]
+      const [moved] = next.splice(index, 1)
+      next.splice(target, 0, moved)
+      return next
+    })
+  }
+
+  const handleRemoveStagedFile = (id: string) => {
+    setStagedFiles((prev) => {
+      const removed = prev.find((item) => item.id === id)
+      if (removed) {
+        URL.revokeObjectURL(removed.previewUrl)
+        stagedObjectUrlsRef.current.delete(removed.previewUrl)
+      }
+      return prev.filter((item) => item.id !== id)
+    })
+  }
+
+  const handleMoveUploadedImage = async (index: number, direction: -1 | 1) => {
+    if (!editingProjectId || uploadingImages) return
+    const target = index + direction
+    if (target < 0 || target >= projImages.length) return
+
+    const reordered = [...projImages]
+    const [moved] = reordered.splice(index, 1)
+    reordered.splice(target, 0, moved)
+
+    setProjImages(reordered)
+    setUploadingImages(true)
+    try {
+      const saved = await portfolioApi.adminReorderProjectImages(
+        editingProjectId,
+        reordered.map((img) => img.id)
+      )
+      setProjImages(saved)
+      setProjects((prev) =>
+        prev.map((p) => (p.id === editingProjectId ? { ...p, images: saved } : p))
+      )
+    } catch {
+      showToast('Reorder Failed', 'Could not update image order.', 'error')
+    } finally {
+      setUploadingImages(false)
+    }
+  }
+
+  const handleDeleteUploadedImage = async (imageId: string) => {
+    if (!editingProjectId || uploadingImages) return
+    setUploadingImages(true)
+    try {
+      await portfolioApi.adminDeleteProjectImage(editingProjectId, imageId)
+      const remaining = projImages.filter((img) => img.id !== imageId)
+      setProjImages(remaining)
+      setProjects((prev) =>
+        prev.map((p) => (p.id === editingProjectId ? { ...p, images: remaining } : p))
+      )
+      showToast('Image Removed', 'Screenshot deleted from PostgreSQL.')
+    } catch {
+      showToast('Delete Failed', 'Could not delete project image.', 'error')
+    } finally {
+      setUploadingImages(false)
+    }
   }
 
   const resetSkillForm = () => {
@@ -412,6 +635,9 @@ export function AdminDashboardPage() {
       if (deleteTarget.type === 'projects') {
         await portfolioApi.adminDeleteProject(deleteTarget.id)
         setProjects((prev) => prev.filter((p) => p.id !== deleteTarget.id))
+        if (editingProjectId === deleteTarget.id) {
+          resetProjectForm()
+        }
       } else if (deleteTarget.type === 'skills') {
         await portfolioApi.adminDeleteSkill(deleteTarget.id)
         setSkills((prev) => prev.filter((s) => s.id !== deleteTarget.id))
@@ -687,12 +913,182 @@ export function AdminDashboardPage() {
                     </label>
                   </div>
 
+                  {/* Project Screenshots / Gallery Manager */}
+                  <div className="space-y-3 rounded-xl border border-[#1F2937] bg-[#050505]/70 p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="proj-images" className="text-xs font-medium text-[#E5E7EB]">
+                        Project Screenshots ({editingProjectId ? projImages.length : stagedFiles.length} / 12)
+                      </label>
+                      {uploadingImages && (
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#818CF8]">
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          Processing...
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      onDragOver={(e) => {
+                        e.preventDefault()
+                        setIsDraggingImages(true)
+                      }}
+                      onDragLeave={() => setIsDraggingImages(false)}
+                      onDrop={handleImageDrop}
+                      className={`rounded-xl border border-dashed p-4 text-center transition-colors ${
+                        isDraggingImages
+                          ? 'border-[#6366F1] bg-[#6366F1]/10'
+                          : 'border-[#374151] bg-[#111827]/40'
+                      }`}
+                    >
+                      <input
+                        id="proj-images"
+                        ref={imageInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        multiple
+                        onChange={handleImageFileInputChange}
+                        className="sr-only"
+                      />
+                      <ImagePlus className="mx-auto h-6 w-6 text-[#818CF8]" aria-hidden="true" />
+                      <p className="mt-1.5 text-xs text-[#9CA3AF]">
+                        Drag &amp; drop screenshots here, or{' '}
+                        <button
+                          type="button"
+                          disabled={uploadingImages}
+                          onClick={() => imageInputRef.current?.click()}
+                          className="font-semibold text-[#818CF8] hover:underline disabled:opacity-50"
+                        >
+                          browse files
+                        </button>
+                      </p>
+                      <p className="mt-1 font-mono text-[10px] text-[#6B7280]">
+                        PNG, JPG, WebP, GIF &bull; Auto-optimized &amp; stored in PostgreSQL
+                      </p>
+                    </div>
+
+                    {editingProjectId ? (
+                      projImages.length > 0 && (
+                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                          {projImages.map((img, idx) => (
+                            <div
+                              key={img.id}
+                              className="group relative overflow-hidden rounded-lg border border-[#1F2937] bg-[#111827]"
+                            >
+                              <div className="aspect-video w-full bg-[#050505]">
+                                <img
+                                  src={resolveApiAssetUrl(img.url)}
+                                  alt={img.fileName}
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+                              <div className="flex items-center justify-between gap-1 border-t border-[#1F2937] px-2 py-1">
+                                <span className="font-mono text-[10px] text-[#9CA3AF]">
+                                  {idx === 0 ? '#1 Cover' : `#${idx + 1}`}
+                                </span>
+                                <div className="flex items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    disabled={idx === 0 || uploadingImages}
+                                    onClick={() => void handleMoveUploadedImage(idx, -1)}
+                                    aria-label={`Move image ${idx + 1} earlier`}
+                                    className="rounded p-1 text-[#9CA3AF] hover:bg-white/5 hover:text-white disabled:opacity-30"
+                                  >
+                                    <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={idx === projImages.length - 1 || uploadingImages}
+                                    onClick={() => void handleMoveUploadedImage(idx, 1)}
+                                    aria-label={`Move image ${idx + 1} later`}
+                                    className="rounded p-1 text-[#9CA3AF] hover:bg-white/5 hover:text-white disabled:opacity-30"
+                                  >
+                                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={uploadingImages}
+                                    onClick={() => void handleDeleteUploadedImage(img.id)}
+                                    aria-label={`Delete image ${idx + 1}`}
+                                    className="rounded p-1 text-red-400 hover:bg-red-500/10 disabled:opacity-30"
+                                  >
+                                    <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )
+                    ) : (
+                      stagedFiles.length > 0 && (
+                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                          {stagedFiles.map((item, idx) => (
+                            <div
+                              key={item.id}
+                              className="group relative overflow-hidden rounded-lg border border-[#1F2937] bg-[#111827]"
+                            >
+                              <div className="aspect-video w-full bg-[#050505]">
+                                <img
+                                  src={item.previewUrl}
+                                  alt={item.file.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+                              <div className="flex items-center justify-between gap-1 border-t border-[#1F2937] px-2 py-1">
+                                <span className="font-mono text-[10px] text-[#9CA3AF]">
+                                  {idx === 0 ? '#1 Cover' : `#${idx + 1}`}
+                                </span>
+                                <div className="flex items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    disabled={idx === 0}
+                                    onClick={() => handleMoveStagedFile(idx, -1)}
+                                    aria-label={`Move staged image ${idx + 1} earlier`}
+                                    className="rounded p-1 text-[#9CA3AF] hover:bg-white/5 hover:text-white disabled:opacity-30"
+                                  >
+                                    <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={idx === stagedFiles.length - 1}
+                                    onClick={() => handleMoveStagedFile(idx, 1)}
+                                    aria-label={`Move staged image ${idx + 1} later`}
+                                    className="rounded p-1 text-[#9CA3AF] hover:bg-white/5 hover:text-white disabled:opacity-30"
+                                  >
+                                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveStagedFile(item.id)}
+                                    aria-label={`Remove staged image ${idx + 1}`}
+                                    className="rounded p-1 text-red-400 hover:bg-red-500/10"
+                                  >
+                                    <X className="h-3 w-3" aria-hidden="true" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )
+                    )}
+                  </div>
+
                   <button
                     type="submit"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#6366F1] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#818CF8]"
+                    disabled={savingProject || uploadingImages}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#6366F1] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#818CF8] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                    {editingProjectId ? 'Update Project' : 'Create Project'}
+                    {savingProject ? (
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Plus className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    {savingProject
+                      ? 'Saving...'
+                      : editingProjectId
+                        ? 'Update Project'
+                        : 'Create Project'}
                   </button>
                 </form>
 
@@ -702,21 +1098,37 @@ export function AdminDashboardPage() {
                       key={project.id}
                       className="flex flex-col justify-between gap-4 rounded-2xl border border-[#1F2937] bg-[#111827]/75 p-5 sm:flex-row sm:items-center"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="rounded-md bg-[#312E81]/60 px-2 py-0.5 font-mono text-[11px] text-[#818CF8]">
-                            {project.category}
-                          </span>
-                          {project.featured && (
-                            <span className="font-mono text-[11px] text-emerald-400">
-                              Featured
+                      <div className="flex min-w-0 items-center gap-4">
+                        {(project.images?.length ?? 0) > 0 && (
+                          <div className="hidden h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-[#1F2937] bg-[#050505] sm:block">
+                            <img
+                              src={resolveApiAssetUrl(project.images[0].url)}
+                              alt=""
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-md bg-[#312E81]/60 px-2 py-0.5 font-mono text-[11px] text-[#818CF8]">
+                              {project.category}
                             </span>
-                          )}
+                            {project.featured && (
+                              <span className="font-mono text-[11px] text-emerald-400">
+                                Featured
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9CA3AF]">
+                              <Images className="h-3 w-3 text-[#6366F1]" aria-hidden="true" />
+                              {project.images?.length ?? 0}{' '}
+                              {(project.images?.length ?? 0) === 1 ? 'image' : 'images'}
+                            </span>
+                          </div>
+                          <h3 className="mt-1.5 font-bold text-white">{project.title}</h3>
+                          <p className="mt-1 line-clamp-2 text-xs text-[#9CA3AF]">
+                            {project.description}
+                          </p>
                         </div>
-                        <h3 className="mt-1.5 font-bold text-white">{project.title}</h3>
-                        <p className="mt-1 line-clamp-2 text-xs text-[#9CA3AF]">
-                          {project.description}
-                        </p>
                       </div>
 
                       <div className="flex shrink-0 items-center gap-2">

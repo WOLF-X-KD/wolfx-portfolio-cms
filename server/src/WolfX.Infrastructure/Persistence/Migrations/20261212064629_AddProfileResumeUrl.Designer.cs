@@ -281,6 +281,42 @@ namespace WolfX.Infrastructure.Persistence.Migrations
                     b.ToTable("projects", (string)null);
                 });
 
+            modelBuilder.Entity("WolfX.Domain.Entities.ProjectImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("Data")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "DisplayOrder");
+
+                    b.ToTable("project_images", (string)null);
+                });
+
             modelBuilder.Entity("WolfX.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -405,6 +441,17 @@ namespace WolfX.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("WolfX.Domain.Entities.ProjectImage", b =>
+                {
+                    b.HasOne("WolfX.Domain.Entities.Project", "Project")
+                        .WithMany("Images")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("WolfX.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("WolfX.Domain.Entities.AdminUser", "AdminUser")
@@ -419,6 +466,11 @@ namespace WolfX.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("WolfX.Domain.Entities.AdminUser", b =>
                 {
                     b.Navigation("RefreshTokens");
+                });
+
+            modelBuilder.Entity("WolfX.Domain.Entities.Project", b =>
+                {
+                    b.Navigation("Images");
                 });
 #pragma warning restore 612, 618
         }

@@ -11,6 +11,7 @@ import type {
   PortfolioAggregate,
   Profile,
   Project,
+  ProjectImage,
   Skill,
   SocialLinks,
 } from '../types/portfolio'
@@ -141,6 +142,31 @@ export const portfolioApi = {
 
   adminDeleteProject: async (id: string) => {
     await apiClient.delete(`/admin/projects/${id}`)
+  },
+
+  adminUploadProjectImages: async (projectId: string, files: File[]) => {
+    const formData = new FormData()
+    for (const file of files) {
+      formData.append('files', file)
+    }
+    const { data } = await apiClient.post<ProjectImage[]>(
+      `/admin/projects/${projectId}/images`,
+      formData,
+      { timeout: 60000 }
+    )
+    return data
+  },
+
+  adminReorderProjectImages: async (projectId: string, imageIds: string[]) => {
+    const { data } = await apiClient.put<ProjectImage[]>(
+      `/admin/projects/${projectId}/images/reorder`,
+      { imageIds }
+    )
+    return data
+  },
+
+  adminDeleteProjectImage: async (projectId: string, imageId: string) => {
+    await apiClient.delete(`/admin/projects/${projectId}/images/${imageId}`)
   },
 
   adminGetExperiences: async () => {

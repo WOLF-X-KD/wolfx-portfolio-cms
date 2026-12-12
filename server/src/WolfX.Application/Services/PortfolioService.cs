@@ -17,13 +17,21 @@ public sealed class PortfolioService(
 
         var experiences = await experienceRepository.GetAllAsync(ct);
         var featuredProjects = await projectRepository.GetAllAsync(featuredOnly: true, ct: ct);
+        var imagesByProject = await projectRepository.GetImageMetadataByProjectIdsAsync(
+            featuredProjects.Select(p => p.Id),
+            ct);
         var skillCategories = await skillService.GetCategorizedAsync(ct);
         var learningItems = await portfolioRepository.GetLearningItemsAsync(ct);
 
         return new PortfolioAggregateDto(
             profile.ToDto(),
             experiences.Select(e => e.ToDto()).ToList(),
-            featuredProjects.Select(p => p.ToDto()).ToList(),
+            featuredProjects
+                .Select(p => p.ToDto(
+                    imagesByProject.TryGetValue(p.Id, out var imgs)
+                        ? imgs.Select(img => img.ToDto()).ToList()
+                        : []))
+                .ToList(),
             skillCategories,
             learningItems.Select(l => l.ToDto()).ToList());
     }
