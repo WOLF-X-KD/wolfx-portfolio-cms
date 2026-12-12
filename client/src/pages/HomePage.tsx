@@ -34,9 +34,16 @@ export function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-[#E5E7EB]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-[#4F46E5] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       <Navbar />
 
-      <main>
+      <main id="main-content" tabIndex={-1} className="outline-none">
         <HeroSection profile={portfolio.profile} experiences={portfolio.experiences} />
         <AboutSection profile={portfolio.profile} />
         <ExperienceSection experiences={portfolio.experiences} />

@@ -50,16 +50,15 @@ export function SkillsSection({ skillCategories }: SkillsSectionProps) {
           subtitle="Core languages, frameworks, data stores, and infrastructure tooling across the software lifecycle."
         />
 
-        {/* Domain Filter Tabs with Sliding Pill */}
+        {/* Domain Filter Controls with Sliding Pill */}
         <div
-          role="tablist"
+          role="group"
           aria-label="Filter skills by technical domain"
           className="mb-10 flex flex-wrap gap-2"
         >
           <button
             type="button"
-            role="tab"
-            aria-selected={activeTab === 'All'}
+            aria-pressed={activeTab === 'All'}
             onClick={() => setActiveTab('All')}
             className={`relative rounded-lg px-3.5 py-2 font-mono text-xs font-medium transition-colors ${
               activeTab === 'All'
@@ -71,7 +70,7 @@ export function SkillsSection({ skillCategories }: SkillsSectionProps) {
               <motion.span
                 layoutId="skill-domain-pill"
                 transition={{ duration: 0.24, ease: WOLF_EASE }}
-                className="absolute inset-0 rounded-lg bg-[#6366F1] shadow-[0_0_18px_rgba(99,102,241,0.4)]"
+                className="absolute inset-0 rounded-lg bg-[#4F46E5] shadow-[0_0_18px_rgba(99,102,241,0.4)]"
                 aria-hidden="true"
               />
             )}
@@ -84,8 +83,7 @@ export function SkillsSection({ skillCategories }: SkillsSectionProps) {
               <button
                 key={cat.category}
                 type="button"
-                role="tab"
-                aria-selected={selected}
+                aria-pressed={selected}
                 onClick={() => setActiveTab(cat.category)}
                 className={`relative rounded-lg px-3.5 py-2 font-mono text-xs font-medium transition-colors ${
                   selected
@@ -97,7 +95,7 @@ export function SkillsSection({ skillCategories }: SkillsSectionProps) {
                   <motion.span
                     layoutId="skill-domain-pill"
                     transition={{ duration: 0.24, ease: WOLF_EASE }}
-                    className="absolute inset-0 rounded-lg bg-[#6366F1] shadow-[0_0_18px_rgba(99,102,241,0.4)]"
+                    className="absolute inset-0 rounded-lg bg-[#4F46E5] shadow-[0_0_18px_rgba(99,102,241,0.4)]"
                     aria-hidden="true"
                   />
                 )}

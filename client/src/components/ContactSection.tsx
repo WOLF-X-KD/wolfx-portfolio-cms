@@ -129,18 +129,20 @@ export function ContactSection({ profile }: ContactSectionProps) {
   }
 
   const socialItems = [
-    { label: 'LinkedIn', href: profile.socialLinks.linkedIn, icon: LinkedInIcon },
-    { label: 'GitHub', href: profile.socialLinks.gitHub, icon: GitHubIcon },
-    { label: 'Twitter', href: profile.socialLinks.twitter, icon: TwitterIcon },
-    { label: 'Facebook', href: profile.socialLinks.facebook, icon: FacebookIcon },
-    { label: 'YouTube', href: profile.socialLinks.youTube, icon: YouTubeIcon },
+    { label: 'LinkedIn', href: profile.socialLinks.linkedIn?.trim(), icon: LinkedInIcon },
+    { label: 'GitHub', href: profile.socialLinks.gitHub?.trim(), icon: GitHubIcon },
+    { label: 'Twitter', href: profile.socialLinks.twitter?.trim(), icon: TwitterIcon },
+    { label: 'Facebook', href: profile.socialLinks.facebook?.trim(), icon: FacebookIcon },
+    { label: 'YouTube', href: profile.socialLinks.youTube?.trim(), icon: YouTubeIcon },
     {
       label: 'Email',
-      href: `mailto:${profile.socialLinks.email}`,
+      href: profile.socialLinks.email?.trim()
+        ? `mailto:${profile.socialLinks.email.trim()}`
+        : '',
       icon: Mail,
-      display: profile.socialLinks.email,
+      display: profile.socialLinks.email?.trim(),
     },
-  ]
+  ].filter((item): item is typeof item & { href: string } => Boolean(item.href))
 
   return (
     <section
@@ -197,7 +199,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                     aria-describedby={
                       touched.senderName && errors.senderName ? 'contact-name-error' : undefined
                     }
-                    className={`wolf-input w-full rounded-xl border bg-[#050505]/85 px-4 py-3 text-white placeholder-[#6B7280] focus:border-[#6366F1] focus:outline-none ${
+                    className={`wolf-input w-full rounded-xl border bg-[#050505]/85 px-4 py-3 text-white placeholder-[#9CA3AF] focus:border-[#6366F1] focus:outline-none ${
                       touched.senderName && errors.senderName
                         ? 'user-invalid-fallback border-red-500'
                         : 'border-[#1F2937]'
@@ -208,6 +210,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                     {touched.senderName && errors.senderName && (
                       <motion.p
                         id="contact-name-error"
+                        role="alert"
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
@@ -243,7 +246,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                     aria-describedby={
                       touched.senderEmail && errors.senderEmail ? 'contact-email-error' : undefined
                     }
-                    className={`wolf-input w-full rounded-xl border bg-[#050505]/85 px-4 py-3 text-white placeholder-[#6B7280] focus:border-[#6366F1] focus:outline-none ${
+                    className={`wolf-input w-full rounded-xl border bg-[#050505]/85 px-4 py-3 text-white placeholder-[#9CA3AF] focus:border-[#6366F1] focus:outline-none ${
                       touched.senderEmail && errors.senderEmail
                         ? 'user-invalid-fallback border-red-500'
                         : 'border-[#1F2937]'
@@ -254,6 +257,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                     {touched.senderEmail && errors.senderEmail && (
                       <motion.p
                         id="contact-email-error"
+                        role="alert"
                         initial={{ opacity: 0, y: -4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
@@ -289,7 +293,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                   aria-describedby={
                     touched.subject && errors.subject ? 'contact-subject-error' : undefined
                   }
-                  className={`wolf-input w-full rounded-xl border bg-[#050505]/85 px-4 py-3 text-white placeholder-[#6B7280] focus:border-[#6366F1] focus:outline-none ${
+                  className={`wolf-input w-full rounded-xl border bg-[#050505]/85 px-4 py-3 text-white placeholder-[#9CA3AF] focus:border-[#6366F1] focus:outline-none ${
                     touched.subject && errors.subject
                       ? 'user-invalid-fallback border-red-500'
                       : 'border-[#1F2937]'
@@ -300,6 +304,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                   {touched.subject && errors.subject && (
                     <motion.p
                       id="contact-subject-error"
+                      role="alert"
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
@@ -333,7 +338,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                   aria-describedby={
                     touched.message && errors.message ? 'contact-message-error' : undefined
                   }
-                  className={`wolf-input w-full rounded-xl border bg-[#050505]/85 px-4 py-3 text-white placeholder-[#6B7280] focus:border-[#6366F1] focus:outline-none ${
+                  className={`wolf-input w-full rounded-xl border bg-[#050505]/85 px-4 py-3 text-white placeholder-[#9CA3AF] focus:border-[#6366F1] focus:outline-none ${
                     touched.message && errors.message
                       ? 'user-invalid-fallback border-red-500'
                       : 'border-[#1F2937]'
@@ -344,6 +349,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                   {touched.message && errors.message && (
                     <motion.p
                       id="contact-message-error"
+                      role="alert"
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
@@ -359,7 +365,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#6366F1] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(99,102,241,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#818CF8] hover:shadow-[0_0_32px_rgba(129,140,248,0.5)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                className="group mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(99,102,241,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#6366F1] hover:shadow-[0_0_32px_rgba(129,140,248,0.5)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 {isSubmitting ? (
                   <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
@@ -433,7 +439,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
                 href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#6366F1] px-5 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(99,102,241,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#818CF8]"
+                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(99,102,241,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#6366F1]"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Download CV (PDF)

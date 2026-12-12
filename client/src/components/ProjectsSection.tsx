@@ -43,7 +43,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
           subtitle="Production web applications, microservices architectures, and applied AI research."
           rightSlot={
             <div
-              role="tablist"
+              role="group"
               aria-label="Filter projects by category"
               className="flex flex-wrap gap-2"
             >
@@ -53,8 +53,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                   <button
                     key={category}
                     type="button"
-                    role="tab"
-                    aria-selected={isSelected}
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedCategory(category)}
                     className={`relative rounded-lg px-3.5 py-2 font-mono text-xs font-medium transition-colors ${
                       isSelected
@@ -66,7 +65,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                       <motion.span
                         layoutId="project-filter-pill"
                         transition={{ duration: 0.25, ease: WOLF_EASE }}
-                        className="absolute inset-0 rounded-lg bg-[#6366F1] shadow-[0_0_20px_rgba(99,102,241,0.4)]"
+                        className="absolute inset-0 rounded-lg bg-[#4F46E5] shadow-[0_0_20px_rgba(99,102,241,0.4)]"
                         aria-hidden="true"
                       />
                     )}

@@ -132,7 +132,7 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby={titleId}
       onClose={handleCloseEvent}
-      className="wolf-dialog w-[calc(100%-2rem)] max-w-2xl rounded-2xl border border-[#1F2937] bg-[#111827] p-0 text-[#E5E7EB] shadow-[0_0_70px_rgba(99,102,241,0.3)]"
+      className="wolf-dialog max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-[#1F2937] bg-[#111827] p-0 text-[#E5E7EB] shadow-[0_0_70px_rgba(99,102,241,0.3)]"
     >
       {project && (
         <div className="p-6 sm:p-8">
@@ -142,12 +142,12 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
                 <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" />
                 {project.category}
               </div>
-              <h1
+              <h2
                 id={titleId}
                 className="mt-3 font-display text-2xl font-bold text-white sm:text-3xl"
               >
                 {project.title}
-              </h1>
+              </h2>
             </div>
 
             <button
@@ -164,18 +164,18 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
             <ProjectPreviewArtwork category={project.category} title={project.title} />
 
             <div>
-              <h2 className="font-mono text-xs font-semibold tracking-wider text-[#9CA3AF] uppercase">
+              <h3 className="font-mono text-xs font-semibold tracking-wider text-[#9CA3AF] uppercase">
                 Architecture &amp; Overview
-              </h2>
+              </h3>
               <p className="mt-2.5 text-base leading-relaxed text-[#E5E7EB]">
                 {project.description}
               </p>
             </div>
 
             <div>
-              <h2 className="font-mono text-xs font-semibold tracking-wider text-[#9CA3AF] uppercase">
+              <h3 className="font-mono text-xs font-semibold tracking-wider text-[#9CA3AF] uppercase">
                 Technology Stack
-              </h2>
+              </h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 {project.techStack.map((tech) => (
                   <span
@@ -213,7 +213,7 @@ export function ProjectDetailsModal({ project, onClose }: ProjectDetailsModalPro
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#818CF8]"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#6366F1]"
                   >
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     Live Demo

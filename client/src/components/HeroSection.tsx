@@ -156,7 +156,7 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
             >
               <a
                 href="#projects"
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#6366F1] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_0_28px_rgba(99,102,241,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#818CF8] hover:shadow-[0_0_36px_rgba(129,140,248,0.55)] sm:w-auto"
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_0_28px_rgba(99,102,241,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#6366F1] hover:shadow-[0_0_36px_rgba(129,140,248,0.55)] sm:w-auto"
               >
                 Explore Projects
                 <ArrowRight

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { FileText, Menu, Sparkles, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { WOLF_EASE } from './motionConfig'
 import { ScrollProgressBar } from './ScrollProgressBar'
 import { WolfLogo } from './WolfLogo'
@@ -18,6 +18,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState<string>('')
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const onScroll = () => {
@@ -25,6 +26,11 @@ export function Navbar() {
       setScrolled(y > 24)
       if (y < 140) {
         setActiveSection('')
+      } else if (
+        window.innerHeight + y >=
+        document.documentElement.scrollHeight - 40
+      ) {
+        setActiveSection('contact')
       }
     }
 
@@ -62,7 +68,10 @@ export function Navbar() {
   useEffect(() => {
     if (!mobileOpen) return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileOpen(false)
+      if (e.key === 'Escape') {
+        setMobileOpen(false)
+        menuButtonRef.current?.focus()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -133,7 +142,7 @@ export function Navbar() {
           </a>
           <a
             href="#contact"
-            className="group inline-flex items-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2 text-sm font-semibold text-white shadow-[0_0_20px_rgba(99,102,241,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#818CF8] hover:shadow-[0_0_28px_rgba(129,140,248,0.5)]"
+            className="group inline-flex items-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white shadow-[0_0_20px_rgba(99,102,241,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#6366F1] hover:shadow-[0_0_28px_rgba(129,140,248,0.5)]"
           >
             <Sparkles
               className="h-4 w-4 transition-transform duration-300 group-hover:rotate-12"
@@ -145,6 +154,7 @@ export function Navbar() {
 
         {/* Mobile menu button */}
         <button
+          ref={menuButtonRef}
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
@@ -209,7 +219,7 @@ export function Navbar() {
               <a
                 href="#contact"
                 onClick={() => setMobileOpen(false)}
-                className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#818CF8]"
+                className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#6366F1]"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 Hire Me
