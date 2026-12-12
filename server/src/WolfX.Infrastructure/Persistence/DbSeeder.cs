@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using WolfX.Application.Interfaces;
 using WolfX.Domain.Entities;
 
@@ -11,6 +12,8 @@ public static class DbSeeder
         WolfXDbContext context,
         IPasswordHasher passwordHasher,
         IConfiguration configuration,
+        bool isDevelopment = false,
+        ILogger? logger = null,
         CancellationToken ct = default)
     {
         if (!await context.Profiles.AnyAsync(ct))
@@ -190,23 +193,37 @@ public static class DbSeeder
         {
             var adminEmail = configuration["AdminSeed:Email"] ?? "admin@wolfx.dev";
             var preHashed = configuration["AdminSeed:PasswordHash"];
-            var plainPassword = configuration["AdminSeed:Password"] ?? "WolfX@Admin2026!";
+            var plainPassword = configuration["AdminSeed:Password"];
 
-            var passwordHash = !string.IsNullOrWhiteSpace(preHashed)
-                ? preHashed
-                : passwordHasher.HashPassword(plainPassword);
-
-            var admin = new AdminUser
+            if (string.IsNullOrWhiteSpace(preHashed) && string.IsNullOrWhiteSpace(plainPassword))
             {
-                Id = Guid.NewGuid(),
-                Email = adminEmail.Trim().ToLowerInvariant(),
-                DisplayName = "K. Dinupa Dulnith",
-                PasswordHash = passwordHash,
-                Role = "Admin",
-                CreatedAt = DateTime.UtcNow
-            };
+                if (!isDevelopment)
+                {
+                    throw new InvalidOperationException(
+                        "AdminSeed:Password or AdminSeed:PasswordHash must be configured in non-Development environments when no admin user exists.");
+                }
 
-            await context.AdminUsers.AddAsync(admin, ct);
+                logger?.LogWarning(
+                    "Skipping initial admin user seeding in Development because neither AdminSeed:Password nor AdminSeed:PasswordHash is configured.");
+            }
+            else
+            {
+                var passwordHash = !string.IsNullOrWhiteSpace(preHashed)
+                    ? preHashed
+                    : passwordHasher.HashPassword(plainPassword!);
+
+                var admin = new AdminUser
+                {
+                    Id = Guid.NewGuid(),
+                    Email = adminEmail.Trim().ToLowerInvariant(),
+                    DisplayName = "K. Dinupa Dulnith",
+                    PasswordHash = passwordHash,
+                    Role = "Admin",
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                await context.AdminUsers.AddAsync(admin, ct);
+            }
         }
 
         await context.SaveChangesAsync(ct);

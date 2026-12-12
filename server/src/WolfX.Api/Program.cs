@@ -136,7 +136,12 @@ using (var scope = app.Services.CreateScope())
         var dbContext = services.GetRequiredService<WolfXDbContext>();
         var passwordHasher = services.GetRequiredService<IPasswordHasher>();
         await dbContext.Database.MigrateAsync();
-        await DbSeeder.SeedAsync(dbContext, passwordHasher, app.Configuration);
+        await DbSeeder.SeedAsync(
+            dbContext,
+            passwordHasher,
+            app.Configuration,
+            app.Environment.IsDevelopment(),
+            logger);
         logger.LogInformation("PostgreSQL database migrated and verified successfully.");
     }
     catch (Exception ex)
