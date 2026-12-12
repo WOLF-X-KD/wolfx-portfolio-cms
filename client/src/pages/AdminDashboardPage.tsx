@@ -72,6 +72,7 @@ export function AdminDashboardPage() {
   const [profTypingRoles, setProfTypingRoles] = useState('')
   const [profBio, setProfBio] = useState('')
   const [profHighlights, setProfHighlights] = useState('')
+  const [profResumeUrl, setProfResumeUrl] = useState('')
   const [profGitHub, setProfGitHub] = useState('')
   const [profLinkedIn, setProfLinkedIn] = useState('')
   const [profTwitter, setProfTwitter] = useState('')
@@ -129,6 +130,7 @@ export function AdminDashboardPage() {
     setProfTypingRoles(p.typingRoles.join('\n'))
     setProfBio(p.bio)
     setProfHighlights(p.highlights.join('\n'))
+    setProfResumeUrl(p.resumeUrl ?? '')
     setProfGitHub(p.socialLinks.gitHub)
     setProfLinkedIn(p.socialLinks.linkedIn)
     setProfTwitter(p.socialLinks.twitter)
@@ -372,6 +374,7 @@ export function AdminDashboardPage() {
           .split('\n')
           .map((s) => s.trim())
           .filter(Boolean),
+        resumeUrl: profResumeUrl.trim() || null,
         socialLinks: {
           gitHub: profGitHub.trim(),
           linkedIn: profLinkedIn.trim(),
@@ -1346,6 +1349,20 @@ export function AdminDashboardPage() {
                       value={profCoffee}
                       onChange={(e) => setProfCoffee(e.target.value)}
                       className="w-full rounded-xl border border-[#1F2937] bg-[#050505] px-3.5 py-2 text-sm text-white focus:border-[#6366F1] focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 lg:col-span-2">
+                    <label htmlFor="prof-resume" className="mb-1 block text-xs font-medium text-[#9CA3AF]">
+                      Resume URL (optional — falls back to /resume.pdf)
+                    </label>
+                    <input
+                      id="prof-resume"
+                      type="text"
+                      maxLength={500}
+                      placeholder="https://drive.google.com/... or /resume.pdf"
+                      value={profResumeUrl}
+                      onChange={(e) => setProfResumeUrl(e.target.value)}
+                      className="w-full rounded-xl border border-[#1F2937] bg-[#050505] px-3.5 py-2 text-sm text-white placeholder-[#9CA3AF] focus:border-[#6366F1] focus:outline-none"
                     />
                   </div>
                 </div>

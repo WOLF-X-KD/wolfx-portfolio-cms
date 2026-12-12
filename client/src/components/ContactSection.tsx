@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Download, FileText, Loader2, Mail, Send } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { resolveResumeUrl } from '../config/fallbackPortfolio'
 import { portfolioApi } from '../services/portfolioApi'
 import type { Profile } from '../types/portfolio'
 import { Reveal, SectionHeader } from './MotionPrimitives'
@@ -436,7 +437,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
               </p>
 
               <a
-                href="/resume.pdf"
+                href={resolveResumeUrl(profile.resumeUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(99,102,241,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#6366F1]"

@@ -41,7 +41,7 @@ export function HomePage() {
         Skip to main content
       </a>
 
-      <Navbar />
+      <Navbar resumeUrl={portfolio.profile.resumeUrl} />
 
       <main id="main-content" tabIndex={-1} className="outline-none">
         <HeroSection profile={portfolio.profile} experiences={portfolio.experiences} />

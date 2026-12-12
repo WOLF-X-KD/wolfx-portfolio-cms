@@ -8,6 +8,15 @@ export function extractGitHubHandle(gitHubUrl?: string | null): string {
   return cleaned || 'WOLF-X-KD'
 }
 
+export function resolveResumeUrl(resumeUrl?: string | null): string {
+  const trimmed = resumeUrl?.trim()
+  if (!trimmed) return '/resume.pdf'
+  if (/^(https?:\/\/|\/)/i.test(trimmed)) {
+    return trimmed
+  }
+  return '/resume.pdf'
+}
+
 export const FALLBACK_PORTFOLIO: PortfolioAggregate = {
   profile: {
     id: 'fallback-profile',
@@ -30,6 +39,7 @@ export const FALLBACK_PORTFOLIO: PortfolioAggregate = {
       'Interested in Application Security & DevOps',
       'Creating under the personal brand WOLF X',
     ],
+    resumeUrl: null,
     socialLinks: {
       gitHub: 'https://github.com/WOLF-X-KD',
       linkedIn: 'https://linkedin.com/in/dinupa-dulnith',

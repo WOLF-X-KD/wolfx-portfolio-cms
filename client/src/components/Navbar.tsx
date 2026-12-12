@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { FileText, Menu, Sparkles, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { resolveResumeUrl } from '../config/fallbackPortfolio'
 import { WOLF_EASE } from './motionConfig'
 import { ScrollProgressBar } from './ScrollProgressBar'
 import { WolfLogo } from './WolfLogo'
@@ -14,11 +15,16 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact', id: 'contact' },
 ]
 
-export function Navbar() {
+interface NavbarProps {
+  resumeUrl?: string | null
+}
+
+export function Navbar({ resumeUrl }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState<string>('')
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const resolvedResumeUrl = resolveResumeUrl(resumeUrl)
 
   useEffect(() => {
     const onScroll = () => {
@@ -132,7 +138,7 @@ export function Navbar() {
 
         <div className="hidden items-center gap-2.5 md:flex">
           <a
-            href="/resume.pdf"
+            href={resolvedResumeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#1F2937] bg-[#111827]/80 px-3.5 py-2 text-sm font-medium text-[#E5E7EB] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6366F1]/60 hover:text-white"
@@ -207,7 +213,7 @@ export function Navbar() {
                 )
               })}
               <a
-                href="/resume.pdf"
+                href={resolvedResumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMobileOpen(false)}

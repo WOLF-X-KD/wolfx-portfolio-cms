@@ -51,6 +51,7 @@ export interface ProfilePayload {
   typingRoles: string[]
   bio: string
   highlights: string[]
+  resumeUrl?: string | null
   socialLinks: SocialLinks
 }
 

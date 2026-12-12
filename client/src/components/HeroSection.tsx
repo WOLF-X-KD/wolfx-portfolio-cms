@@ -9,8 +9,8 @@ import {
   Mail,
   Terminal,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { extractGitHubHandle } from '../config/fallbackPortfolio'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { extractGitHubHandle, resolveResumeUrl } from '../config/fallbackPortfolio'
 import type { Experience, Profile } from '../types/portfolio'
 import { WOLF_EASE } from './motionConfig'
 import { GitHubIcon, LinkedInIcon } from './SocialIcons'
@@ -23,9 +23,59 @@ interface HeroSectionProps {
 
 export function HeroSection({ profile, experiences }: HeroSectionProps) {
   const [avatarError, setAvatarError] = useState(false)
+  const [roleIndex, setRoleIndex] = useState(0)
+  const [typedText, setTypedText] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [prefersReduced] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+
+  const roles = useMemo(() => {
+    const primary = 'Software Engineer | Full Stack Developer | AI Enthusiast'
+    const extras = profile.typingRoles.filter(
+      (role) =>
+        role.trim().length > 0 &&
+        role.toLowerCase() !== primary.toLowerCase() &&
+        role.toLowerCase() !== 'software engineer | full-stack developer'
+    )
+    return [primary, ...extras]
+  }, [profile.typingRoles])
+
+  useEffect(() => {
+    if (prefersReduced) return
+
+    const currentRole = roles[roleIndex % roles.length]
+    const atEnd = !isDeleting && typedText === currentRole
+    const atStart = isDeleting && typedText === ''
+
+    const delay = atEnd ? 2000 : atStart ? 260 : isDeleting ? 24 : 44
+
+    const timeoutId = window.setTimeout(() => {
+      if (atEnd) {
+        setIsDeleting(true)
+      } else if (atStart) {
+        setIsDeleting(false)
+        setRoleIndex((prev) => (prev + 1) % roles.length)
+      } else {
+        setTypedText(
+          isDeleting
+            ? currentRole.slice(0, typedText.length - 1)
+            : currentRole.slice(0, typedText.length + 1)
+        )
+      }
+    }, delay)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [typedText, isDeleting, roleIndex, roles, prefersReduced])
+
+  const displayedText = prefersReduced ? roles[0] : typedText
+  const displayedParts = displayedText.split('|')
 
   const githubHandle = extractGitHubHandle(profile.socialLinks.gitHub)
   const avatarUrl = `https://github.com/${githubHandle}.png?size=460`
+  const resumeUrl = resolveResumeUrl(profile.resumeUrl)
 
   const educationHighlight = useMemo(
     () =>
@@ -110,10 +160,30 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
               <h1 className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
                 {profile.fullName}
               </h1>
-              <p className="mt-3 font-mono text-sm font-semibold tracking-wide text-[#818CF8] sm:text-base">
-                Software Engineer <span className="text-[#6366F1]">|</span> Full Stack Developer{' '}
-                <span className="text-[#6366F1]">|</span> AI Enthusiast
-              </p>
+              <div
+                className="mt-3 flex min-h-[2.75rem] items-center justify-center font-mono text-sm font-semibold tracking-wide text-[#818CF8] sm:min-h-[1.75rem] sm:text-base lg:justify-start"
+                aria-live="off"
+              >
+                <span className="mr-2 shrink-0 text-[#6366F1]" aria-hidden="true">
+                  &gt;_
+                </span>
+                <p className="inline">
+                  {displayedParts.map((part, idx) => (
+                    <Fragment key={idx}>
+                      {idx > 0 && (
+                        <span className="text-[#6366F1]" aria-hidden="true">
+                          |
+                        </span>
+                      )}
+                      {part}
+                    </Fragment>
+                  ))}
+                  <span
+                    className="wolf-cursor shadow-[0_0_10px_rgba(129,140,248,0.85)]"
+                    aria-hidden="true"
+                  />
+                </p>
+              </div>
             </motion.div>
 
             {/* Concise Professional Introduction */}
@@ -166,7 +236,7 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
               </a>
 
               <a
-                href="/resume.pdf"
+                href={resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#6366F1]/45 bg-[#111827]/85 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#818CF8] hover:bg-[#312E81]/35 sm:w-auto"
