@@ -9,7 +9,8 @@ import {
   Mail,
   Terminal,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { extractGitHubHandle } from '../config/fallbackPortfolio'
 import type { Experience, Profile } from '../types/portfolio'
 import { WOLF_EASE } from './motionConfig'
 import { GitHubIcon, LinkedInIcon } from './SocialIcons'
@@ -21,57 +22,18 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ profile, experiences }: HeroSectionProps) {
-  const roles = useMemo(
-    () =>
-      profile.typingRoles.length > 0
-        ? profile.typingRoles
-        : ['Software Engineer | Full-Stack Developer | AI Enthusiast'],
-    [profile.typingRoles]
-  )
-
-  const [prefersReduced] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-  const [roleIndex, setRoleIndex] = useState(0)
-  const [typedText, setTypedText] = useState('')
-  const [isDeleting, setIsDeleting] = useState(false)
   const [avatarError, setAvatarError] = useState(false)
 
-  useEffect(() => {
-    if (prefersReduced) return
-
-    const currentRole = roles[roleIndex % roles.length]
-    const atEnd = !isDeleting && typedText === currentRole
-    const atStart = isDeleting && typedText === ''
-
-    const delay = atEnd ? 1850 : atStart ? 240 : isDeleting ? 26 : 48
-
-    const timeoutId = window.setTimeout(() => {
-      if (atEnd) {
-        setIsDeleting(true)
-      } else if (atStart) {
-        setIsDeleting(false)
-        setRoleIndex((prev) => (prev + 1) % roles.length)
-      } else {
-        setTypedText(
-          isDeleting
-            ? currentRole.slice(0, typedText.length - 1)
-            : currentRole.slice(0, typedText.length + 1)
-        )
-      }
-    }, delay)
-
-    return () => window.clearTimeout(timeoutId)
-  }, [typedText, isDeleting, roleIndex, roles, prefersReduced])
-
-  const displayedText = prefersReduced ? roles[0] : typedText
-
-  const githubHandle = profile.socialLinks.gitHub
-    ? profile.socialLinks.gitHub.replace(/\/+$/, '').split('/').pop() || 'WOLF-X-KD'
-    : 'WOLF-X-KD'
+  const githubHandle = extractGitHubHandle(profile.socialLinks.gitHub)
   const avatarUrl = `https://github.com/${githubHandle}.png?size=460`
+
+  const educationHighlight = useMemo(
+    () =>
+      profile.highlights.find((item) =>
+        /sliit|undergraduate|university|b\.?sc|degree/i.test(item)
+      ),
+    [profile.highlights]
+  )
 
   const shortIntro = useMemo(() => {
     const firstSentence = profile.bio.split('. ').slice(0, 2).join('. ')
@@ -126,14 +88,13 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, ease: WOLF_EASE }}
-              className="inline-flex items-center gap-2.5 rounded-full border border-[#6366F1]/35 bg-[#111827]/85 px-4 py-1.5 font-mono text-xs text-[#818CF8] backdrop-blur-md"
+              className="inline-flex items-center gap-2.5 rounded-full border border-[#6366F1]/40 bg-[#111827]/85 px-4 py-1.5 font-mono text-xs text-[#818CF8] backdrop-blur-md"
             >
               <span className="relative flex h-2 w-2" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-[#818CF8] opacity-75 motion-safe:animate-ping" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6366F1]" />
               </span>
-              <Terminal className="h-3.5 w-3.5 text-[#6366F1]" aria-hidden="true" />
-              <span>{profile.brandName} // {profile.heroTagline}</span>
+              <span>Open to Associate Software Engineer Roles · Sri Lanka / Remote</span>
             </motion.div>
 
             <motion.div
@@ -142,6 +103,10 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
               transition={{ duration: 0.5, delay: 0.08, ease: WOLF_EASE }}
               className="mt-6"
             >
+              <div className="mb-2 inline-flex items-center gap-2 font-mono text-xs tracking-wider text-[#9CA3AF] uppercase">
+                <Terminal className="h-3.5 w-3.5 text-[#6366F1]" aria-hidden="true" />
+                <span>{profile.brandName} // {profile.heroTagline}</span>
+              </div>
               <h1 className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
                 {profile.fullName}
               </h1>
@@ -151,40 +116,27 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
               </p>
             </motion.div>
 
-            {/* Live Typewriter Strip */}
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.16, ease: WOLF_EASE }}
-              className="mt-5 flex min-h-[2rem] items-center justify-center font-mono text-sm text-[#E5E7EB] sm:text-base lg:justify-start"
-              aria-live="off"
-            >
-              <span className="mr-2 text-[#6366F1]">&gt;_</span>
-              <span>{displayedText}</span>
-              <span className="wolf-cursor" aria-hidden="true" />
-            </motion.div>
-
             {/* Concise Professional Introduction */}
             <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.22, ease: WOLF_EASE }}
+              transition={{ duration: 0.5, delay: 0.16, ease: WOLF_EASE }}
               className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#9CA3AF] sm:text-lg lg:mx-0"
             >
               {shortIntro}
             </motion.p>
 
-            {/* Status Badges (sourced from PostgreSQL Profile & Experience) */}
+            {/* Status Badges (sourced from Profile & Experience) */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.28, ease: WOLF_EASE }}
-              className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+              transition={{ duration: 0.45, delay: 0.22, ease: WOLF_EASE }}
+              className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
             >
-              {profile.highlights[1] && (
+              {educationHighlight && (
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#1F2937] bg-[#111827]/85 px-4 py-2 text-xs font-medium text-[#E5E7EB] backdrop-blur-md sm:text-sm">
                   <GraduationCap className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
-                  {profile.highlights[1]}
+                  {educationHighlight}
                 </span>
               )}
               {experiences[0]?.company && (
@@ -237,7 +189,7 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
                     href={profile.socialLinks.gitHub}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title="GitHub — WOLF-X-KD"
+                    title={`GitHub — ${githubHandle}`}
                     aria-label="GitHub profile"
                     className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#1F2937] bg-[#111827]/80 text-[#E5E7EB] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6366F1]/70 hover:text-white hover:shadow-[0_0_20px_rgba(99,102,241,0.28)]"
                   >
@@ -249,7 +201,7 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
                     href={profile.socialLinks.linkedIn}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title="LinkedIn — K. Dinupa Dulnith"
+                    title={`LinkedIn — ${profile.fullName}`}
                     aria-label="LinkedIn profile"
                     className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#1F2937] bg-[#111827]/80 text-[#E5E7EB] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6366F1]/70 hover:text-white hover:shadow-[0_0_20px_rgba(99,102,241,0.28)]"
                   >
@@ -293,6 +245,8 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
                     alt={`${profile.fullName} — ${profile.brandName}`}
                     width={460}
                     height={460}
+                    fetchPriority="high"
+                    decoding="async"
                     onError={() => setAvatarError(true)}
                     className="aspect-[4/3] w-full object-cover object-center transition-transform duration-500 hover:scale-[1.02]"
                   />

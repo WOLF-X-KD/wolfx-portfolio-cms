@@ -154,7 +154,7 @@ export function ContactSection({ profile }: ContactSectionProps) {
         <SectionHeader
           eyebrow="06 // CONTACT & CONNECT"
           title="Let's Engineer Something Impactful"
-          subtitle="Open to software engineering opportunities, technical collaborations, and architectural consulting."
+          subtitle="Open to Associate Software Engineer roles, internships, and full-stack engineering collaborations."
         />
 
         <div className="grid gap-8 lg:grid-cols-12">
