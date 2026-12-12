@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Briefcase,
   Cpu,
+  FileText,
   GraduationCap,
   Layers,
   Mail,
@@ -213,8 +214,18 @@ export function HeroSection({ profile, experiences }: HeroSectionProps) {
               </a>
 
               <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#6366F1]/45 bg-[#111827]/85 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#818CF8] hover:bg-[#312E81]/35 sm:w-auto"
+              >
+                <FileText className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
+                Download CV
+              </a>
+
+              <a
                 href="#contact"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#1F2937] bg-[#111827]/80 px-6 py-3.5 text-sm font-semibold text-[#E5E7EB] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6366F1]/60 hover:text-white sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#1F2937] bg-[#111827]/80 px-5 py-3.5 text-sm font-semibold text-[#E5E7EB] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6366F1]/60 hover:text-white sm:w-auto"
               >
                 <Mail className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
                 Get In Touch

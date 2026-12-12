@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, Sparkles, X } from 'lucide-react'
+import { FileText, Menu, Sparkles, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { WOLF_EASE } from './motionConfig'
 import { ScrollProgressBar } from './ScrollProgressBar'
@@ -121,7 +121,16 @@ export function Navbar() {
           })}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2.5 md:flex">
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1F2937] bg-[#111827]/80 px-3.5 py-2 text-sm font-medium text-[#E5E7EB] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6366F1]/60 hover:text-white"
+          >
+            <FileText className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
+            Resume
+          </a>
           <a
             href="#contact"
             className="group inline-flex items-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2 text-sm font-semibold text-white shadow-[0_0_20px_rgba(99,102,241,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#818CF8] hover:shadow-[0_0_28px_rgba(129,140,248,0.5)]"
@@ -188,9 +197,19 @@ export function Navbar() {
                 )
               })}
               <a
+                href="/resume.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg border border-[#1F2937] bg-[#111827] px-4 py-2.5 text-sm font-semibold text-[#E5E7EB] transition-colors hover:border-[#6366F1]/60 hover:text-white"
+              >
+                <FileText className="h-4 w-4 text-[#818CF8]" aria-hidden="true" />
+                Download CV
+              </a>
+              <a
                 href="#contact"
                 onClick={() => setMobileOpen(false)}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#818CF8]"
+                className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[#6366F1] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#818CF8]"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
                 Hire Me

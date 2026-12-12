@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Coffee, Loader2, Mail, Send } from 'lucide-react'
+import { ArrowUpRight, Download, FileText, Loader2, Mail, Send } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { portfolioApi } from '../services/portfolioApi'
 import type { Profile } from '../types/portfolio'
@@ -411,32 +411,32 @@ export function ContactSection({ profile }: ContactSectionProps) {
               </div>
             </div>
 
-            {/* Buy Me a Coffee Support Card */}
+            {/* Resume / CV Download Card */}
             <div className="wolf-surface-interactive rounded-2xl border border-[#6366F1]/40 bg-gradient-to-br from-[#312E81]/45 via-[#111827]/90 to-[#050505] p-6 backdrop-blur-md sm:p-7">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#6366F1]/25 text-[#818CF8]">
-                  <Coffee className="h-5 w-5" aria-hidden="true" />
+                  <FileText className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Support WOLF X</h3>
+                  <h3 className="text-lg font-bold text-white">Resume / CV</h3>
                   <p className="text-xs text-[#9CA3AF]">
-                    Fuel open-source builds &amp; AI experiments
+                    Associate Software Engineer · Sri Lanka / Remote
                   </p>
                 </div>
               </div>
 
               <p className="mt-4 text-sm leading-relaxed text-[#E5E7EB]">
-                Enjoying my work, open-source tools, or engineering content? You can support future builds with a coffee.
+                Hiring for a Software Engineer or Full-Stack role? Download my latest resume for a concise summary of my experience, projects, and education.
               </p>
 
               <a
-                href={profile.socialLinks.buyMeACoffee}
+                href="/resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#6366F1] px-5 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(99,102,241,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#818CF8]"
               >
-                <Coffee className="h-4 w-4" aria-hidden="true" />
-                Buy Me a Coffee
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download CV (PDF)
               </a>
             </div>
           </Reveal>
